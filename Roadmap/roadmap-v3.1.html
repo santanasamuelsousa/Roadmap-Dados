@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap Dev + Dados v3.1</title>
+<!--
+  COMO EDITAR ESTE ARQUIVO
+  1) LINKS: no começo do script existe o objeto LINKS. Cada recurso citado nas semanas
+     (ex.: 'Curso em Vídeo') vira link clicável se tiver um endereço aqui. Para adicionar
+     ou trocar um link, edite só essa lista. Recurso com endereço vazio ('') aparece como texto.
+  2) INÍCIO: CFG.inicio é a data de início (aaaa-mm-dd) e CFG.diasPorSemana é o ritmo previsto
+     (8 dias por semana de estudo). Mudando isso, as datas previstas se recalculam.
+  3) PROGRESSO: fica salvo no navegador (localStorage). Use "Exportar progresso" de vez em quando
+     e "Importar" para restaurar em outro aparelho ou navegador.
+  4) Os conteúdos das semanas estão no script, em SEM(...). Dá para editar textos à vontade.
+     Evite inserir itens no MEIO de uma lista: os checks são salvos pela posição do item.
+-->
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#667085; --line:#e4e7ec;
+    --accent:#2563eb; --ok:#16a34a; --track:#e4e7ec; --code:#eef1f6;
+    --s:#2563eb; --f:#16a34a; --p:#7c3aed; --warn:#b45309; --warnbg:#fef3c7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1218; --card:#171b24; --text:#e6e9ef; --muted:#98a2b3; --line:#283040;
+      --accent:#60a5fa; --ok:#4ade80; --track:#283040; --code:#222a38;
+      --s:#60a5fa; --f:#4ade80; --p:#c4b5fd; --warn:#fbbf24; --warnbg:#3a2f12; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:170px}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  code{background:var(--code);padding:1px 5px;border-radius:5px;font:0.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;margin:8px 0 2px;font:0.86em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre code{background:none;padding:0}
+  a{color:var(--accent)}
+  header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:17px;margin:0 0 6px}
+  .bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+  .total{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:5px;gap:8px;flex-wrap:wrap}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tools.util{margin:0 0 12px}
+  button,label.btn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer}
+  button:hover,label.btn:hover{border-color:var(--accent)}
+  button.hoje{border-color:var(--accent);font-weight:600}
+  #hojeMsg{font-size:13px;margin-top:6px;color:var(--muted);min-height:1.2em}
+  main{max-width:900px;margin:0 auto;padding:14px 16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:12px}
+  .panel summary{cursor:pointer;font-weight:600}
+  .panel table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px}
+  .panel td,.panel th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  .panel ul{margin:6px 0 0;padding-left:20px}
+  .phase{margin:22px 0}
+  .phase>h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;margin:0 0 2px}
+  .phase>h2 small{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .phase>p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+  details.block{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+  details.block>summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  details.block>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+  details.block[open]>summary::before{transform:rotate(90deg)}
+  .wk{font-weight:600;flex:1}
+  .dates{font-size:12px;color:var(--muted);white-space:nowrap}
+  .count{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--track);color:var(--muted);white-space:nowrap}
+  details.block.complete .count{background:var(--ok);color:#fff}
+  .body{padding:0 14px 14px}
+  .obj{margin:4px 0 10px;font-size:14.5px}
+  .dica{background:var(--warnbg);color:var(--text);border-left:3px solid var(--warn);padding:8px 12px;border-radius:6px;font-size:13.5px;margin:8px 0}
+  .proj{border:1px solid var(--line);border-left:4px solid var(--p);border-radius:10px;padding:10px 14px;margin:10px 0}
+  .proj h3{margin:0 0 4px;font-size:15px}
+  .proj .crit{font-size:13px;color:var(--muted);margin-top:6px}
+  ul.chk,ul.cont{margin:4px 0 0;padding:0;list-style:none}
+  ul.chk li{padding:5px 0;border-top:1px solid var(--line)}
+  ul.chk li:first-child{border-top:0}
+  ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  ul.chk input,.done input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--ok);cursor:pointer}
+  ul.chk li.is-done .txt{color:var(--muted);text-decoration:line-through}
+  ul.cont li{padding:2px 0 2px 16px;position:relative;font-size:14.5px}
+  ul.cont li::before{content:"•";position:absolute;left:3px;color:var(--muted)}
+  details.sess{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+  details.sess>summary{cursor:pointer;padding:9px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+  details.sess.t-S{border-left:4px solid var(--s)}
+  details.sess.t-F{border-left:4px solid var(--f)}
+  details.sess.t-P{border-left:4px solid var(--p)}
+  details.sess.flash{outline:2px solid var(--accent);outline-offset:2px}
+  .badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+  .t-S .badge{color:var(--s)} .t-F .badge{color:var(--f)} .t-P .badge{color:var(--p)}
+  .st{font-weight:600;flex:1;min-width:150px;font-size:14.5px}
+  .dur{font-size:12px;color:var(--muted);white-space:nowrap}
+  .done{font-size:12.5px;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+  details.sess.finished>summary .st{color:var(--muted);text-decoration:line-through}
+  .sbody{padding:2px 12px 12px}
+  .blk h4{margin:10px 0 2px;font-size:13px;color:var(--muted);text-transform:none}
+  details.gab{margin:4px 0 4px 28px;font-size:14px}
+  details.gab>summary{cursor:pointer;color:var(--accent);font-size:13px;list-style:none}
+  details.gab>summary::before{content:"🔒 ";}
+  details.gab[open]>summary::before{content:"🔓 ";}
+  details.gab>div{background:var(--code);border-radius:8px;padding:8px 12px;margin-top:4px}
+  .rec{font-size:13px;color:var(--muted);margin:10px 0 4px}
+  textarea{width:100%;min-height:64px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);resize:vertical}
+  .marco{background:var(--card);border:1px dashed var(--ok);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14px}
+  .est{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}
+  .est ul{list-style:none;padding:0;margin:4px 0}
+  .est li{padding:3px 0;font-size:14px}
+  .lk{border:1px solid var(--line);background:transparent;border-radius:6px;cursor:pointer;font-size:12px;padding:1px 6px;margin-left:6px;color:var(--muted)}
+  .lk:hover{border-color:var(--ok)}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;color:var(--muted)}
+  footer{max-width:900px;margin:0 auto;padding:6px 16px 40px;font-size:12px;color:var(--muted)}
+  @media (max-width:560px){ .dates{display:none} .st{min-width:100%} html{scroll-padding-top:230px} header{padding:8px 12px} h1{font-size:15px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🚀 Roadmap Dev + Dados · v3.1 · início 14/12/2026</h1>
+    <div class="bar"><i id="barAll"></i></div>
+    <div class="total"><span id="totalTxt"></span><span id="pctTxt">0%</span></div>
+    <div class="tools">
+      <button class="hoje" data-hoje="S">☀️ Hoje é dia de serviço</button>
+      <button class="hoje" data-hoje="F">🏖️ Hoje é folga</button>
+      <button class="hoje" data-hoje="D">😴 Folga no fim de semana</button>
+      <button class="hoje" data-hoje="C">▶ Continuar</button>
+    </div>
+    <div id="hojeMsg"></div>
+  </div>
+</header>
+
+<main>
+  <div class="tools util">
+    <button id="openAll">Abrir semanas</button>
+    <button id="closeAll">Fechar tudo</button>
+    <button id="exportBtn">Exportar progresso</button>
+    <label class="btn">Importar<input id="importFile" type="file" accept=".json" hidden></label>
+    <button id="resetBtn">Zerar</button>
+  </div>
+  <details class="panel" open>
+    <summary>Como seguir o roadmap (leia uma vez)</summary>
+    <p>O roadmap é uma <b>fila de sessões</b>, sem data fixa por dia da semana, porque a escala 12x36 muda a cada dia. Siga sempre a próxima sessão do tipo do dia:</p>
+    <table>
+      <tr><th>Dia</th><th>O que fazer</th><th>Tempo</th></tr>
+      <tr><td>☀️🌙 Serviço</td><td>Próxima sessão <b>Serviço</b>. Manhã: ~15 min estudando os temas, depois exercícios e lógica. Noite: revisão com as perguntas.</td><td>60 min + 30 min</td></tr>
+      <tr><td>🏖️ Folga (dia útil)</td><td>Próxima sessão <b>Folga</b>: ~30 min estudando os temas, depois exercícios, mini projeto e desafios.</td><td>2h30</td></tr>
+      <tr><td>😴 Folga no fim de semana</td><td>Descanso total. A sessão de folga espera a próxima folga.</td><td>0</td></tr>
+      <tr><td>☀️ Fim de semana trabalhado</td><td>Faça manhã e revisão seguidas e use o tempo extra em exercícios de reforço.</td><td>2h</td></tr>
+    </table>
+    <ul>
+      <li>Cada <b>semana de estudo</b> tem 4 sessões de serviço e 3 de folga (≈ 13h30, uns 8 dias corridos no seu ritmo). Datas são <b>previsões</b>.</li>
+      <li><b>Estudar antes:</b> cada sessão lista só os <b>temas</b>. Busque o material (vídeo, curso ou documentação), estude e clique em 🔗 para guardar o link. A teoria é sua; o roadmap guia o que estudar e treina.</li>
+      <li><b>Treino de lógica (método de 4 passos):</b> 1) entenda o enunciado; 2) teste com exemplos pequenos no papel; 3) escreva o passo a passo em português; 4) só então codifique ou confira. Mesmo nos problemas em código, resolva no papel primeiro.</li>
+      <li><b>Tente antes de abrir o gabarito.</b> Marque a pergunta como respondida depois de tentar e conferir.</li>
+      <li>Em Excel, SQL e Power BI, o card do mini projeto traz um <b>checkpoint de nivelamento</b>: se acertar 80% ou mais sem consulta, comprima a semana.</li>
+      <li>Se atrasar, corte profundidade do Power BI (DAX) antes de cortar Python ou SQL.</li>
+      <li>Currículo e LinkedIn você atualiza por fora; candidate-se desde a Fase 1.</li>
+      <li>Dados dos projetos: sempre fictícios ou anonimizados.</li>
+    </ul>
+  </details>
+  <div id="app"></div>
+</main>
+
+<footer>
+  Progresso salvo neste navegador. Use "Exportar progresso" para guardar uma cópia e "Importar" para restaurar.
+</footer>
+
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+const CFG={inicio:'2026-12-14',diasPorSemana:8};
+
+/* Links dos recursos. Endereço vazio ('') = aparece só como texto. Edite à vontade. */
+const LINKS={
+  'python.org':'https://www.python.org/downloads/',
+  'Documentação Python':'https://docs.python.org/pt-br/3/tutorial/',
+  'Curso em Vídeo':'https://www.cursoemvideo.com/',
+  'Exercism':'https://exercism.org/tracks/python',
+  'Beecrowd':'https://judge.beecrowd.com/',
+  'Pro Git':'https://git-scm.com/book/pt-br/v2',
+  'GitHub Docs':'https://docs.github.com/pt',
+  'SQLBolt':'https://sqlbolt.com/',
+  'W3Schools SQL':'https://www.w3schools.com/sql/',
+  'Documentação PostgreSQL':'https://www.postgresql.org/docs/',
+  'HackerRank SQL':'https://www.hackerrank.com/domains/sql',
+  'DBeaver':'https://dbeaver.io/download/',
+  'Kaggle Learn':'https://www.kaggle.com/learn',
+  'Documentação Pandas':'https://pandas.pydata.org/docs/getting_started/',
+  'Google Colab':'https://colab.research.google.com/',
+  'Microsoft Learn Power BI':'https://learn.microsoft.com/pt-br/training/powerplatform/power-bi',
+  'Hashtag Treinamentos':'https://www.youtube.com/@HashtagTreinamentos',
+  'Suporte Microsoft Excel':'',
+  'Automate the Boring Stuff':'https://automatetheboringstuff.com/',
+  'FastAPI':'https://fastapi.tiangolo.com/pt/',
+  'Postman Academy':'https://www.postman.com/academy/',
+  'MDN Web Docs':'https://developer.mozilla.org/pt-BR/docs/Web',
+  'freeCodeCamp':'https://www.freecodecamp.org/learn/',
+  'pytest':'https://docs.pytest.org/',
+  'ViaCEP':'https://viacep.com.br/',
+  'JSONPlaceholder':'https://jsonplaceholder.typicode.com/',
+  'Gupy':'https://portal.gupy.io/',
+  'CIEE':'https://www.ciee.org.br/',
+  'Nube':'https://www.nube.com.br/',
+  'IEL Carreiras':'',
+  'Vagas.com':'https://www.vagas.com.br/'
+};
+
+const FASES={
+  '0':{nome:'Preparação',desc:'Antes de segunda, 14/12'},
+  'A':{nome:'Fase 1 — Essencial para as vagas',desc:'Semanas 1 a 10 · Python, Excel, SQL, Pandas e Power BI · meta: fechar por volta do fim de fevereiro ou início de março'},
+  'B':{nome:'Fase 2 — Desenvolvimento e consolidação',desc:'Semanas 11 a 18 · Git, POO, testes, banco, APIs, web e projeto integrador'},
+  'C':{nome:'Fase 3 — Prontidão',desc:'Semanas 19 e 20 · simulados, entrevistas, inglês e candidaturas'}
+};
+
+/* ===== CONSTRUTORES (usados nos dados das semanas) ===== */
+const SEMANAS=[];
+const sv=function(t,c,e,q){return {k:'S',t:t,c:c,e:e,q:q};};
+const fo=function(t,c,e,q){return {k:'F',t:t,c:c,e:e,q:q};};
+const pr=function(t,c,e){return {k:'P',t:t,c:c,e:e,q:[]};};
+const PJ=function(nome,desc,req,crit,dica){return {nome:nome,desc:desc,req:req,crit:crit,dica:dica};};
+const SEM=function(n,fase,t,obj,sessoes,proj,rec,extra){
+  SEMANAS.push(Object.assign({n:n,fase:fase,t:t,obj:obj,sessoes:sessoes,proj:proj,rec:rec||[]},extra||{}));
+};
+
+const EST=function(n,listas){
+  var w=SEMANAS.filter(function(x){return x.n===n;})[0];
+  if(!w)throw new Error('EST: semana '+n+' não existe');
+  if(listas.length!==w.sessoes.length)throw new Error('EST: semana '+n+' tem '+w.sessoes.length+' sessões e '+listas.length+' listas');
+  listas.forEach(function(l,i){w.sessoes[i].est=l;});
+};
+const LOG=function(n,i,tipo,q,a){
+  var w=SEMANAS.filter(function(x){return x.n===n;})[0];
+  if(!w||!w.sessoes[i])throw new Error('LOG: sessão inexistente '+n+'/'+i);
+  w.sessoes[i].l={tipo:tipo,q:q,a:a};
+};
+
+/* ===== PARTE 1: Semanas 0 a 3 ===== */
+
+SEM(0,'0',`Preparação do ambiente`,
+`Deixar tudo instalado antes de segunda (14/12), para a primeira sessão de verdade já começar programando. Leva uns 45 minutos, em qualquer dia.`,
+[
+ pr(`Instalações e conta no GitHub`,
+  [`Python 3.12 ou superior (site oficial python.org)`,`VS Code com a extensão Python`,`Git`,`Conta no GitHub com um nome de usuário profissional`],
+  [`Abrir o terminal e conferir: <code>python --version</code> e <code>git --version</code>`,`Criar a pasta <code>estudos</code> com uma subpasta por semana (<code>semana-01</code>, <code>semana-02</code>...)`,`Salvar <code>ola.py</code> com <code>print("Olá, mundo")</code> dentro de <code>semana-01</code> e executar`])
+],null,[`python.org`,`GitHub Docs`]);
+
+SEM(1,'A',`Python I — Fundamentos e decisões`,
+`Escrever programas que recebem dados, calculam e tomam decisões. Primeiro commit no GitHub.`,
+[
+ sv(`Primeiro programa: print, input e variáveis`,
+  [`<code>print()</code> mostra informação; <code>input()</code> lê o que a pessoa digita`,`Variável é um nome que guarda um valor: <code>nome = "Ana"</code>`,`Tipos básicos: <code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code>. Use <code>type()</code> para conferir`],
+  [`Pergunte nome e setor e imprima: "Olá, Ana, bem-vinda ao setor de Suporte"`,`Peça a quantidade de chamados abertos e fechados e mostre os dois valores lado a lado, sem calcular ainda`,`Use <code>type()</code> em 3, 3.0, "3", True e no resultado de <code>input()</code>. Anote o que descobriu`],
+  [[`O que o <code>input()</code> devolve se a pessoa digitar 10? De que tipo?`,`Devolve sempre texto (<code>str</code>): <code>"10"</code>. Para calcular é preciso converter: <code>int(input("..."))</code>.`],
+   [`Qual a diferença entre <code>=</code> e <code>==</code>?`,`<code>=</code> atribui um valor a uma variável (<code>x = 5</code>). <code>==</code> compara dois valores e devolve True ou False (<code>x == 5</code>).`]]),
+ fo(`Números, conversão e f-strings`,
+  [`<code>int()</code>, <code>float()</code> e <code>str()</code> convertem tipos`,`Operadores: <code>+  -  *  /  //  %  **</code>`,`f-strings formatam a saída: <code>f"Total: {valor:.2f}"</code>`],
+  [`Média: peça 3 notas, calcule e imprima com 1 casa decimal`,`Conversor de tempo: receba segundos de um chamado e mostre horas, minutos e segundos (use <code>//</code> e <code>%</code>)`,`Salário líquido simplificado (regra fictícia): bruto menos 8% de desconto menos R$ 150 de transporte, com 2 casas decimais`],
+  [[`Quanto valem <code>10 / 3</code>, <code>10 // 3</code> e <code>10 % 3</code>?`,`<code>10 / 3</code> = 3.333... (divisão normal), <code>10 // 3</code> = 3 (divisão inteira), <code>10 % 3</code> = 1 (resto).`],
+   [`Por que <code>"5" + 3</code> dá erro e <code>"5" + "3"</code> não?`,`Python não soma texto com número. <code>"5" + "3"</code> concatena e dá <code>"53"</code>. Para somar, converta antes: <code>int("5") + 3</code> = 8.`]]),
+ sv(`Comparações e if/else`,
+  [`Relacionais: <code>==  !=  &gt;  &lt;  &gt;=  &lt;=</code>`,`Lógicos: <code>and</code>, <code>or</code>, <code>not</code>`,`<code>if/else</code> escolhe um caminho; a indentação define o bloco`],
+  [`Dada uma prioridade de 1 a 5, imprima "urgente" se for 4 ou mais, senão "normal"`,`Cliente VIP ou prioridade 4+: imprima "escalar para o time sênior". Teste as 4 combinações`,`Diga se um número digitado é par ou ímpar (dica: <code>%</code>)`],
+  [[`O que imprime? <pre class="py">x = 7
+print(x &gt; 5 and x &lt; 10)</pre>`,`<code>True</code>. As duas condições são verdadeiras.`],
+   [`Qual o erro em <code>if x = 5:</code>?`,`Falta um <code>=</code>. Para comparar usa-se <code>==</code>: <code>if x == 5:</code>.`]]),
+ fo(`elif, validação e regras de negócio`,
+  [`<code>elif</code> cria várias faixas: a primeira condição verdadeira vence`,`Validar a entrada antes de usar: negativo, fora da faixa`,`Condições combinadas com <code>and</code> evitam <code>if</code> aninhado demais`],
+  [`Conceito por nota: 9 ou mais = A, 7 a 8,9 = B, 5 a 6,9 = C, abaixo = D. Valide nota entre 0 e 10`,`Frete por peso: até 1 kg = R$ 10; até 5 kg = R$ 25; acima disso R$ 40 mais R$ 3 por kg extra`,`Desconto progressivo: compras de 100 a 299 = 5%, 300 a 599 = 10%, 600+ = 15%. Imprima o valor final`],
+  [[`Por que a ordem dos <code>elif</code> importa?`,`O Python para na primeira condição verdadeira. Se <code>nota &gt;= 5</code> vier antes de <code>nota &gt;= 9</code>, uma nota 10 cai na primeira faixa e nunca chega na de 9+. Comece pela faixa mais restrita.`],
+   [`Como validar que a nota está entre 0 e 10?`,`<pre class="py">nota = float(input("Nota: "))
+if nota &lt; 0 or nota &gt; 10:
+    print("Nota inválida")
+else:
+    print("Nota válida")</pre>Também vale <code>0 &lt;= nota &lt;= 10</code>.`]]),
+ sv(`Lendo erros e depurando`,
+  [`Erros comuns: <code>SyntaxError</code>, <code>NameError</code>, <code>TypeError</code>, <code>IndentationError</code>`,`A mensagem mostra arquivo, linha e tipo: leia de baixo para cima`,`<code>print()</code> de depuração mostra valores no meio do caminho`],
+  [`Provoque de propósito os 4 erros acima e anote mensagem e correção`,`Corrija: <code>idade = input("Idade: ")</code> seguido de <code>if idade &gt;= 18: print("maior")</code>`,`Coloque prints de depuração em um programa seu e descubra por que um resultado saiu errado`],
+  [[`O que significa <code>TypeError: can only concatenate str (not "int") to str</code>?`,`Você tentou juntar texto com número. Converta com <code>str()</code> ou use f-string.`],
+   [`No exercício de correção, qual é o erro?`,`<code>idade</code> é texto (<code>input</code> devolve <code>str</code>) e foi comparada com número. Correção: <code>idade = int(input("Idade: "))</code>.`]]),
+ fo(`Mini projeto + primeiro commit no GitHub`,
+  [`Planeje antes de codar: entradas, regras e saídas, escritas em comentários`,`Git: <code>git init</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>`,`README com nome, o que faz e como executar`],
+  [`Escreva em comentários o roteiro do projeto antes de qualquer código`,`Implemente o mini projeto da semana (veja o card do projeto)`,`Crie o repositório no GitHub, faça o primeiro commit com mensagem clara e envie com <code>git push</code>`],
+  [[`Para que serve <code>git add</code> antes do <code>git commit</code>?`,`O <code>add</code> escolhe quais mudanças entram no próximo commit. O <code>commit</code> grava essas mudanças no histórico com uma mensagem.`],
+   [`O que um README precisa ter nesta fase?`,`Nome do projeto, o que faz, como executar (<code>python arquivo.py</code>) e um exemplo de entrada e saída.`]]),
+ sv(`Revisão e reconstrução de memória`,
+  [`Reescrever do zero, sem olhar, é o melhor teste de aprendizado`,`Refatorar: nomes claros de variáveis e comentários úteis`],
+  [`Refaça a calculadora de salário da Folga 1 sem consultar nada. Depois compare`,`Melhore os nomes das variáveis do mini projeto e faça um commit "refatora nomes"`,`Faça as perguntas abaixo como checkpoint de 10 minutos, sem consulta`],
+  [[`Escreva um programa que peça a idade e diga se é menor de idade, adulto ou idoso (60+).`,`<pre class="py">idade = int(input("Idade: "))
+if idade &lt; 0:
+    print("Idade inválida")
+elif idade &lt; 18:
+    print("Menor de idade")
+elif idade &lt; 60:
+    print("Adulto")
+else:
+    print("Idoso")</pre>`],
+   [`Dê um exemplo de bug causado por <code>input()</code> sem conversão.`,`<code>a = input()</code> e <code>b = input()</code> com 2 e 3 e depois <code>print(a + b)</code> imprime <code>23</code> em vez de 5. Faltou <code>int()</code>.`]])
+],
+PJ(`Holerite simplificado em terminal`,
+ `Programa que recebe nome, salário bruto e horas extras e imprime um holerite com proventos, descontos (regras fictícias) e líquido.`,
+ [`Entrada de nome, salário bruto, horas extras e dependentes`,`Hora extra = salário / 160 × 1,5 por hora`,`Desconto por faixa com if/elif (ex.: até 2000 = 8%, até 4000 = 10%, acima = 12%). Regra fictícia`,`Valores negativos são recusados com mensagem`,`Saída formatada com f-strings e 2 casas decimais`,`Publicado no GitHub com README`],
+ `Consigo explicar cada linha e refazer sem consultar.`),
+[`Curso em Vídeo`,`Documentação Python`,`Exercism`,`Pro Git`]);
+
+SEM(2,'A',`Python II — Laços e funções`,
+`Repetir tarefas com for e while e organizar o código em funções reutilizáveis.`,
+[
+ sv(`for e range()`,
+  [`<code>for</code> repete para cada item de uma sequência`,`<code>range(inicio, fim, passo)</code>: o fim não entra`,`Acumulador: variável que soma ou conta durante o laço`],
+  [`Some os números de 1 a 100 sem usar <code>sum()</code>`,`Imprima a tabuada de um número digitado`,`Simule 10 chamados numerados: pares = "fechado", ímpares = "aberto"`],
+  [[`O que <code>range(5)</code> gera? E <code>range(2, 10, 3)</code>?`,`<code>range(5)</code> gera 0, 1, 2, 3, 4. <code>range(2, 10, 3)</code> gera 2, 5, 8.`],
+   [`O que é um acumulador? Dê um exemplo.`,`Variável que vai guardando um resultado a cada volta: <pre class="py">total = 0
+for i in range(1, 6):
+    total += i
+print(total)  # 15</pre>`]]),
+ fo(`while, break e validação de entrada`,
+  [`<code>while</code> repete enquanto a condição for verdadeira`,`<code>break</code> sai do laço; <code>continue</code> pula para a próxima volta`,`Loop de validação: repete até a pessoa digitar algo válido`],
+  [`Menu de caixa que repete até digitar 0 para sair`,`Leia notas até digitar -1 e mostre a média (sem contar o -1)`,`Senha com 3 tentativas: se errar as 3, bloqueie`],
+  [[`Quando usar <code>for</code> e quando usar <code>while</code>?`,`<code>for</code> quando se sabe quantas voltas (ou quais itens). <code>while</code> quando depende de uma condição que muda (ex.: até a pessoa digitar certo).`],
+   [`O que causa um loop infinito? Como evitar?`,`A condição nunca vira falsa (ex.: esquecer de atualizar a variável). Garanta que algo dentro do laço muda a condição ou use <code>break</code>.`]]),
+ sv(`Funções: def, parâmetros e return`,
+  [`<code>def nome(parametros):</code> define; chamar executa`,`<code>return</code> devolve um valor; <code>print</code> só mostra`,`Variável criada dentro da função só existe lá (escopo local)`],
+  [`<code>calcular_desconto(valor, percentual)</code> que devolve o valor com desconto`,`<code>eh_par(n)</code> que devolve True ou False`,`<code>classificar_nota(nota)</code> com A, B, C ou D (reaproveite a lógica da semana 1)`],
+  [[`Qual a diferença entre <code>print</code> e <code>return</code> numa função?`,`<code>print</code> mostra na tela e a função devolve <code>None</code>. <code>return</code> entrega o valor a quem chamou, e dá para guardar ou usar em outra conta.`],
+   [`O que acontece com uma variável criada dentro de uma função?`,`Ela é local: some quando a função termina e não pode ser usada fora dela.`]]),
+ fo(`Funções com laços, valores padrão e docstring`,
+  [`Parâmetros com valor padrão: <code>def frete(peso, taxa=3)</code>`,`Funções podem devolver mais de um valor (uma tupla)`,`Docstring: texto entre aspas triplas que explica a função`],
+  [`Refatore o holerite da semana 1 em funções: <code>calcular_horas_extras</code>, <code>calcular_desconto</code> e <code>imprimir_holerite</code>`,`Crie <code>estatisticas(a, b, c)</code> que devolve média, maior e menor`,`Escreva docstrings nas suas funções`],
+  [[`Quando usar um parâmetro com valor padrão?`,`Quando o parâmetro costuma ter o mesmo valor e só às vezes muda. Ex.: <code>def juros(valor, taxa=0.02)</code> funciona como <code>juros(100)</code> ou <code>juros(100, 0.05)</code>.`],
+   [`O que imprime? <pre class="py">def dobro(x):
+    return x * 2
+print(dobro(dobro(3)))</pre>`,`<code>12</code>. <code>dobro(3)</code> = 6 e <code>dobro(6)</code> = 12.`]]),
+ sv(`Praticar lógica com problemas curtos`,
+  [`Resolver problemas pequenos treina a decomposição`,`Passo a passo: entender, exemplos, escrever, testar`],
+  [`Resolva 3 problemas de nível iniciante no Beecrowd`,`Resolva 2 exercícios da trilha Python do Exercism e leia o feedback`,`Para cada um, escreva em 2 linhas o que o programa precisa fazer antes de codar`],
+  [[`Como você decide se um problema precisa de laço?`,`Se alguma ação se repete (várias entradas, vários itens, tentativas) ou se o enunciado fala "para cada", "até que" ou "enquanto".`],
+   [`Por que testar com casos limite (0, negativo, vazio)?`,`Porque os bugs aparecem nas bordas das regras. Um programa que funciona só no caso feliz quebra na vida real.`]]),
+ fo(`Mini projeto: caixa de lanchonete`,
+  [`Combinar menu, laço, validação e funções num programa só`,`Separar regras (funções) da interação (entrada e saída)`],
+  [`Implemente o projeto da semana (card do mini projeto)`,`Teste com pelo menos 5 pedidos diferentes, incluindo entradas inválidas`,`Commit por etapa: menu, cálculo, troco, validação`],
+  [[`Por que separar o cálculo da entrada/saída?`,`Porque a função de cálculo fica fácil de testar e reaproveitar. Misturar <code>input</code> e <code>print</code> dentro dela a trava num único uso.`],
+   [`Como você garantiu que o programa não quebra com letras no lugar de números?`,`Com validação (verificar antes) ou, a partir da semana 7, com <code>try/except</code>. Hoje: <code>texto.isdigit()</code> antes de converter.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Reconstrução de memória: refazer uma função e um laço sem consulta`,`Revisar commits e README`],
+  [`Refaça <code>classificar_nota</code> e a tabuada sem olhar`,`Atualize o README do caixa com exemplo de uso`,`Responda o checkpoint abaixo em 10 minutos`],
+  [[`Escreva uma função que receba 3 notas como parâmetros e devolva "Aprovado" se a média for 7 ou mais.`,`<pre class="py">def situacao(n1, n2, n3):
+    media = (n1 + n2 + n3) / 3
+    if media &gt;= 7:
+        return "Aprovado"
+    return "Reprovado"</pre>`],
+   [`Escreva um laço que peça um número até a pessoa digitar um maior que 0.`,`<pre class="py">n = int(input("Número: "))
+while n &lt;= 0:
+    n = int(input("Digite um número maior que 0: "))</pre>`]])
+],
+PJ(`Caixa de lanchonete`,
+ `Sistema de terminal que registra pedidos de uma lanchonete, calcula o total com desconto e o troco.`,
+ [`Menu com pelo menos 5 itens e preços`,`Laço que continua até a pessoa finalizar o pedido`,`Funções separadas: calcular subtotal, aplicar desconto e calcular troco`,`Validação: item inexistente, quantidade inválida, pagamento insuficiente`,`Resumo final com f-strings`,`Código no GitHub com README e commits por etapa`],
+ `Consigo trocar um preço ou criar um desconto novo mexendo só em uma função.`),
+[`Curso em Vídeo`,`Beecrowd`,`Exercism`,`Documentação Python`]);
+
+SEM(3,'A',`Excel — Fórmulas, buscas e relatório gerencial`,
+`Excel é um dos requisitos mais citados em vagas de entrada. Aqui o foco é analisar dados e montar um relatório com indicadores.`,
+[
+ sv(`Fórmulas básicas, referências e SE`,
+  [`SOMA, MÉDIA, MÁXIMO, MÍNIMO`,`Referências: <code>A1</code> (relativa), <code>$A1</code> (trava coluna), <code>$A$1</code> (trava tudo)`,`<code>=SE(teste; se_verdadeiro; se_falso)</code> e funções <code>E</code>, <code>OU</code>`],
+  [`Monte uma tabela de vendas fictícia (20 linhas) e calcule o total = quantidade × preço`,`Comissão de 5% só se o total for maior que 1000 (use SE)`,`Formate como Tabela (Ctrl+T) e dê um nome a ela`],
+  [[`Qual a diferença entre <code>A1</code>, <code>$A1</code> e <code>$A$1</code>?`,`<code>A1</code> muda ao arrastar para qualquer lado. <code>$A1</code> trava a coluna. <code>$A$1</code> trava linha e coluna, útil para taxas fixas.`],
+   [`O que faz <code>=SE(B2&gt;1000;B2*0,05;0)</code>?`,`Se o valor em B2 passar de 1000, devolve 5% dele. Senão, devolve 0.`]]),
+ fo(`SOMASES, CONT.SES, MÉDIASES e SEERRO`,
+  [`<code>SOMASES(soma; critério_intervalo; critério)</code> soma com condições`,`<code>CONT.SES</code> conta e <code>MÉDIASES</code> tira a média com condições`,`<code>SEERRO</code> troca um erro por um valor ou mensagem`],
+  [`Receita por região, quantidade de pedidos por vendedor e ticket médio por categoria`,`Total vendido de um produto em um mês específico (duas condições)`,`Use <code>SEERRO</code> para mostrar "sem vendas" quando não houver dado`],
+  [[`Qual a diferença entre <code>SOMA</code> e <code>SOMASES</code>?`,`<code>SOMA</code> soma tudo do intervalo. <code>SOMASES</code> soma só as linhas que atendem a uma ou mais condições.`],
+   [`Por que usar <code>SEERRO</code>?`,`Para evitar #DIV/0! e #N/D no relatório, mostrando algo legível (0 ou "sem dados") em vez do erro.`]]),
+ sv(`PROCV, PROCX e ÍNDICE + CORRESP`,
+  [`<code>PROCV(valor; tabela; coluna; 0)</code> busca à direita; o último argumento 0 (ou FALSO) exige correspondência exata`,`<code>PROCX</code> é a versão moderna: busca em qualquer direção, sem número de coluna (Excel 365 e 2021)`,`<code>ÍNDICE + CORRESP</code> funciona em qualquer versão`],
+  [`Dada uma tabela de produtos (código, nome, preço), busque o nome a partir do código nas vendas`,`Faça a mesma busca com <code>PROCX</code> e com <code>ÍNDICE + CORRESP</code>`,`Trate o código inexistente com <code>SEERRO</code>`],
+  [[`Por que o último argumento do <code>PROCV</code> precisa ser 0 (FALSO)?`,`Sem isso ele faz busca aproximada e pode devolver o item errado quando a tabela não estiver ordenada.`],
+   [`Cite uma vantagem do <code>PROCX</code> sobre o <code>PROCV</code>.`,`Busca à esquerda também, não quebra ao inserir colunas (não depende do número da coluna) e já traz tratamento para "não encontrado".`]]),
+ fo(`Limpeza e preparação de dados`,
+  [`<code>ARRUMAR</code> tira espaços extras; <code>MAIÚSCULA</code> e <code>PRI.MAIÚSCULA</code> padronizam texto`,`Remover duplicados e converter texto em número e data`,`Texto para colunas e validação de dados`],
+  [`Monte (ou gere) uma base suja de 30 linhas: nomes com espaços, datas como texto, duplicados. Limpe tudo`,`Crie uma lista suspensa de status (Aberto, Em andamento, Fechado) com validação de dados`,`Separe "Nome Sobrenome" em duas colunas`],
+  [[`Por que limpar os dados antes de analisar?`,`Duplicados, espaços e tipos errados distorcem somas, contagens e buscas (um "Ana " com espaço não casa com "Ana").`],
+   [`Como saber se uma data está como texto?`,`Ela fica alinhada à esquerda, o formato não muda e <code>=ÉNÚM(A1)</code> devolve FALSO.`]]),
+ sv(`Tabelas dinâmicas e gráficos`,
+  [`Tabela dinâmica resume milhares de linhas arrastando campos`,`Campos: linhas, colunas, valores e filtros; segmentação de dados`,`Gráfico certo para cada pergunta: coluna (comparar), linha (tempo)`],
+  [`Receita por mês e por região em uma tabela dinâmica`,`Adicione uma segmentação de dados por categoria`,`Gere um gráfico de colunas e um de linha a partir da dinâmica`],
+  [[`Quando usar tabela dinâmica em vez de <code>SOMASES</code>?`,`Quando se quer explorar várias combinações de campos rapidamente. <code>SOMASES</code> é melhor para um número fixo dentro de um relatório.`],
+   [`Por que transformar a base em Tabela (Ctrl+T) ajuda?`,`Fórmulas e dinâmicas crescem sozinhas quando entram novas linhas e os nomes de colunas deixam as fórmulas legíveis.`]]),
+ fo(`Estatística descritiva e mini projeto`,
+  [`MÉDIA, MED, MODO, MÍNIMO, MÁXIMO`,`<code>DESVPAD.S</code> mede a dispersão; <code>PERCENTIL.INC</code> e <code>CORREL</code> ajudam a comparar`,`Interpretar: um número sem contexto não diz nada`],
+  [`Calcule média, mediana e desvio padrão do valor das vendas e escreva 2 frases sobre o que mostram`,`Calcule o percentil 90 do valor do pedido`,`Monte o relatório gerencial do mini projeto da semana`],
+  [[`Salários: 2 mil, 2 mil, 2,5 mil, 3 mil e 30 mil. Compare média e mediana.`,`Média = 7,9 mil (puxada pelo valor alto). Mediana = 2,5 mil (valor do meio). Com valores extremos, a mediana representa melhor o típico.`],
+   [`O que o desvio padrão indica?`,`O quanto os valores costumam se afastar da média. Quanto maior, mais espalhados os dados.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Refazer do zero uma dinâmica e um PROCX sem consulta`,`Revisar o relatório e a leitura dos números`],
+  [`Refaça de memória uma tabela dinâmica de receita por região`,`Escreva em 5 linhas as conclusões do relatório`,`Faça o checkpoint abaixo`],
+  [[`Como calcular a receita da região "Sul" no mês de janeiro?`,`<code>=SOMASES(Total; Região; "Sul"; Mês; 1)</code>, usando as colunas da sua Tabela.`],
+   [`Você quer saber qual produto vendeu mais em quantidade. Qual recurso usa?`,`Tabela dinâmica com Produto em linhas e Soma de Quantidade em valores, ordenada do maior para o menor.`]])
+],
+PJ(`Relatório gerencial de vendas no Excel`,
+ `Uma planilha com base de vendas (200+ linhas, fictícia), indicadores e leitura dos resultados, como um gestor receberia.`,
+ [`Base formatada como Tabela, com colunas calculadas (total, comissão)`,`5 indicadores: receita total, ticket médio, quantidade, top 3 produtos e crescimento mês a mês`,`Pelo menos uma busca com PROCX ou PROCV`,`Tabela dinâmica com segmentação de dados`,`2 gráficos legíveis, com título e eixos`,`Aba "Resumo" com 5 linhas: o que os números dizem e uma ação sugerida`],
+ `Alguém sem contexto entende o resumo em 1 minuto.`,
+ `Checkpoint de nivelamento: antes do Serviço 1, tente o desafio do projeto em 20 minutos sem consultar. Se fizer 80% ou mais, comprima: faça só as sessões Folga 2, Folga 3 e Serviço 4.`),
+[`Hashtag Treinamentos`,`Suporte Microsoft Excel`]);
+
+/* ===== PARTE 2: Semanas 4 a 7 ===== */
+
+SEM(4,'A',`SQL I — Consultas e agregações`,
+`SQL é o requisito mais repetido em vagas de dados e aparece em dev também. Base de estudo: uma tabela <code>vendas</code> que você mesmo cria no PostgreSQL.`,
+[
+ sv(`Ambiente e primeiro banco`,
+  [`Instalar PostgreSQL e DBeaver; criar o banco <code>estudos</code>`,`Banco relacional: tabelas com linhas e colunas; chave primária identifica cada linha`,`<code>CREATE TABLE</code>, <code>INSERT</code> e <code>SELECT</code>`],
+  [`Crie a tabela <code>vendas</code> (id, data, cliente, produto, categoria, regiao, quantidade, valor_unitario) com tipos adequados: INTEGER, VARCHAR, DATE, NUMERIC(10,2)`,`Insira 15 linhas fictícias variadas (3 regiões, 4 categorias, 2 meses)`,`Rode <code>SELECT *</code> e depois escolha só 3 colunas`],
+  [[`Qual a diferença entre um banco de dados e uma tabela?`,`O banco é o conjunto organizado de tabelas (e outros objetos). A tabela guarda as linhas de um mesmo assunto, como vendas.`],
+   [`Para que serve a chave primária?`,`Identifica cada linha de forma única (sem repetição e sem NULL), o que permite relacionar tabelas e atualizar uma linha específica.`]]),
+ fo(`SELECT com filtros e ordenação`,
+  [`<code>WHERE</code> com <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>IN</code>, <code>BETWEEN</code>, <code>LIKE</code>`,`<code>ORDER BY</code> (ASC/DESC), <code>LIMIT</code> e <code>DISTINCT</code>`,`Expressões e apelidos: <code>quantidade * valor_unitario AS total</code>`],
+  [`Vendas da região Sul; vendas entre 01/01 e 31/01; clientes cujo nome começa com A`,`As 5 maiores vendas (total = quantidade × valor_unitario)`,`Lista de produtos sem repetição, em ordem alfabética`],
+  [[`Como listar os produtos sem repetição?`,`<pre class="sql">SELECT DISTINCT produto FROM vendas ORDER BY produto;</pre>`],
+   [`O que faz <code>LIKE '%ana%'</code>?`,`Filtra textos que contêm "ana" em qualquer posição. No PostgreSQL o LIKE diferencia maiúsculas e minúsculas; <code>ILIKE</code> ignora.`]]),
+ sv(`Funções de agregação`,
+  [`<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>`,`<code>COUNT(*)</code> conta linhas; <code>COUNT(coluna)</code> ignora NULL`,`<code>COUNT(DISTINCT coluna)</code> conta valores diferentes`],
+  [`Receita total, quantidade total vendida e ticket médio por linha`,`Menor e maior venda do período`,`Quantos clientes diferentes compraram?`],
+  [[`Qual a diferença entre <code>COUNT(*)</code> e <code>COUNT(cliente)</code>?`,`<code>COUNT(*)</code> conta todas as linhas. <code>COUNT(cliente)</code> conta só as linhas em que cliente não é NULL.`],
+   [`Como saber quantos clientes diferentes compraram?`,`<pre class="sql">SELECT COUNT(DISTINCT cliente) FROM vendas;</pre>`]]),
+ fo(`GROUP BY e HAVING`,
+  [`<code>GROUP BY</code> agrupa linhas e aplica a agregação em cada grupo`,`<code>WHERE</code> filtra linhas antes de agrupar; <code>HAVING</code> filtra grupos depois`,`Todo campo do SELECT que não é agregado precisa estar no GROUP BY`],
+  [`Receita por região, da maior para a menor`,`Quantidade vendida por categoria e mês (use <code>EXTRACT(MONTH FROM data)</code>)`,`Produtos com mais de 50 unidades vendidas; categorias com receita acima de 5 mil`],
+  [[`Qual a diferença entre <code>WHERE</code> e <code>HAVING</code>?`,`<code>WHERE</code> filtra linhas antes do agrupamento. <code>HAVING</code> filtra grupos já agregados (por exemplo, SUM maior que 100).`],
+   [`Por que esta consulta dá erro? <pre class="sql">SELECT regiao, SUM(quantidade) FROM vendas;</pre>`,`<code>regiao</code> não está agregada nem no <code>GROUP BY</code>. Correção: <code>... GROUP BY regiao;</code>`]]),
+ sv(`UPDATE, DELETE e NULL`,
+  [`<code>UPDATE ... SET ... WHERE</code> e <code>DELETE ... WHERE</code>`,`Regra de ouro: rode o mesmo WHERE em um SELECT antes`,`NULL significa "sem valor": use <code>IS NULL</code> e <code>COALESCE</code>`],
+  [`Corrija a região de um cliente com UPDATE (antes teste o WHERE com SELECT)`,`Insira uma venda sem cliente e encontre-a com <code>IS NULL</code>`,`Mostre <code>COALESCE(cliente, 'Não informado')</code> na listagem`],
+  [[`O que acontece se rodar <code>DELETE FROM vendas;</code> sem WHERE?`,`Apaga todas as linhas da tabela. Por isso se testa o WHERE com SELECT antes.`],
+   [`<code>WHERE cliente = NULL</code> funciona?`,`Não. NULL não é igual a nada. Use <code>WHERE cliente IS NULL</code>.`]]),
+ fo(`Mini projeto: banco de vendas e 10 perguntas de negócio`,
+  [`Transformar perguntas de negócio em consultas`,`Documentar cada consulta com a pergunta em comentário`],
+  [`Escreva as 10 consultas do projeto da semana em um arquivo <code>consultas.sql</code>`,`Para cada uma, anote o resultado e uma frase de interpretação`,`Suba o arquivo e o script de criação da tabela para o GitHub`],
+  [[`Como você escreve uma consulta a partir de uma pergunta de negócio?`,`Identifique: o que medir (SUM, COUNT...), por qual dimensão (GROUP BY), com qual filtro (WHERE/HAVING) e em que ordem (ORDER BY).`],
+   [`Por que comentar a pergunta acima de cada consulta?`,`Porque a consulta sozinha não diz o objetivo. O comentário deixa claro o que se queria saber e facilita revisão.`]]),
+ sv(`Revisão e checkpoint`,
+  [`SQLBolt: lições de consultas básicas e agregações`,`Reescrever consultas de memória`],
+  [`Faça as lições de consultas do SQLBolt`,`Refaça de memória 3 consultas do projeto`,`Responda o checkpoint abaixo sem consulta`],
+  [[`Receita por categoria, só categorias acima de 5000, da maior para a menor.`,`<pre class="sql">SELECT categoria, SUM(quantidade * valor_unitario) AS receita
+FROM vendas
+GROUP BY categoria
+HAVING SUM(quantidade * valor_unitario) &gt; 5000
+ORDER BY receita DESC;</pre>`],
+   [`Qual a ordem lógica em que o SQL executa as cláusulas?`,`FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. Por isso o apelido do SELECT não vale no HAVING, mas vale no ORDER BY.`]])
+],
+PJ(`Banco de vendas e 10 perguntas de negócio`,
+ `Um script que cria e popula a tabela de vendas e um arquivo com 10 consultas que respondem perguntas de um gestor comercial.`,
+ [`Script <code>criar_tabela.sql</code> com CREATE TABLE e INSERTs (30+ linhas)`,`Receita total e ticket médio`,`Receita por região e por categoria`,`Top 5 produtos por quantidade`,`Receita por mês`,`Clientes com receita acima de 2 mil (HAVING)`,`Vendas de um cliente específico, ordenadas por data`,`Pelo menos uma consulta com COALESCE e uma com IS NULL`,`Cada consulta com a pergunta em comentário e interpretação do resultado`,`Tudo no GitHub com README`],
+ `Alguém lê o arquivo e entende as perguntas sem você explicar.`,
+ `Checkpoint de nivelamento: tente as 4 consultas do checkpoint do Serviço 4 antes de começar. Se acertar 3 ou mais sem consulta, comprima a semana: pule o Serviço 1 e a Folga 1 e comece pela Folga 2.`),
+[`SQLBolt`,`W3Schools SQL`,`Documentação PostgreSQL`,`DBeaver`]);
+
+SEM(5,'A',`SQL II — JOIN, subconsultas, CTE e janelas`,
+`Juntar tabelas e fazer análises com várias etapas. É o que separa "sei SQL básico" de "consigo responder perguntas reais".`,
+[
+ sv(`Relacionamentos e INNER JOIN`,
+  [`Modelo: <code>clientes</code>, <code>produtos</code>, <code>pedidos</code> e <code>itens_pedido</code>`,`Chave estrangeira liga uma tabela à chave primária de outra`,`<code>INNER JOIN</code> devolve só as linhas com correspondência`],
+  [`Crie as 4 tabelas com chaves primárias e estrangeiras e insira dados (5 clientes, 6 produtos, 10 pedidos)`,`Liste pedidos com o nome do cliente`,`Liste itens com o nome do produto e o total do item`],
+  [[`O que é uma chave estrangeira?`,`Uma coluna que referencia a chave primária de outra tabela, garantindo que só existam pedidos para clientes que existem.`],
+   [`O que o <code>INNER JOIN</code> devolve?`,`Só as linhas que têm correspondência nas duas tabelas. Cliente sem pedido não aparece.`]]),
+ fo(`LEFT JOIN e múltiplos JOINs`,
+  [`<code>LEFT JOIN</code> mantém todas as linhas da tabela da esquerda`,`Encadear 3 ou 4 tabelas em uma consulta`,`Achar "o que não existe": LEFT JOIN + <code>IS NULL</code>`],
+  [`Clientes que nunca fizeram pedido`,`Receita por cliente juntando clientes, pedidos e itens`,`Quantidade de pedidos por cliente, incluindo quem tem zero`],
+  [[`Clientes sem pedidos: escreva a consulta.`,`<pre class="sql">SELECT c.nome
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id
+WHERE p.id IS NULL;</pre>`],
+   [`Num LEFT JOIN, por que <code>COUNT(*)</code> conta 1 para cliente sem pedido?`,`Porque a linha do cliente existe com colunas NULL do pedido. Use <code>COUNT(p.id)</code>, que ignora NULL.`]]),
+ sv(`Subconsultas`,
+  [`Consulta dentro de outra: no WHERE, no FROM ou como valor`,`<code>IN</code> e <code>NOT IN</code> com subconsulta`,`Quando um JOIN é mais claro que uma subconsulta`],
+  [`Produtos com preço acima do preço médio`,`Produtos que nunca foram vendidos`,`Pedidos com valor acima da média dos pedidos`],
+  [[`Produtos com preço acima da média.`,`<pre class="sql">SELECT nome, preco
+FROM produtos
+WHERE preco &gt; (SELECT AVG(preco) FROM produtos);</pre>`],
+   [`Quando você usaria subconsulta em vez de JOIN?`,`Quando precisa de um valor calculado (como a média) para filtrar, ou de uma lista de ids para <code>IN</code>. Se for combinar colunas de duas tabelas, JOIN.`]]),
+ fo(`CTE com WITH`,
+  [`CTE é uma consulta com nome, definida no início com <code>WITH</code>`,`Torna consultas longas legíveis, em etapas`,`Pode encadear várias CTEs`],
+  [`Reescreva uma subconsulta da sessão anterior como CTE`,`Calcule a receita por cliente em uma CTE e liste os clientes acima da média`,`Encadeie duas CTEs: receita por pedido e depois média por cliente`],
+  [[`Clientes com receita acima da média dos clientes.`,`<pre class="sql">WITH receita_cliente AS (
+  SELECT p.cliente_id, SUM(i.quantidade * i.preco_unitario) AS receita
+  FROM pedidos p
+  JOIN itens_pedido i ON i.pedido_id = p.id
+  GROUP BY p.cliente_id
+)
+SELECT c.nome, r.receita
+FROM receita_cliente r
+JOIN clientes c ON c.id = r.cliente_id
+WHERE r.receita &gt; (SELECT AVG(receita) FROM receita_cliente);</pre>`],
+   [`Qual a vantagem da CTE?`,`Legibilidade: divide a lógica em etapas com nome e permite reusar o resultado dentro da mesma consulta.`]]),
+ sv(`Funções de janela`,
+  [`<code>OVER (PARTITION BY ... ORDER BY ...)</code> calcula sem juntar as linhas`,`<code>ROW_NUMBER</code>, <code>RANK</code> e <code>SUM() OVER</code> (acumulado)`,`Janela mantém todas as linhas; GROUP BY colapsa`],
+  [`Ranking de clientes por receita`,`O produto mais vendido de cada categoria (ROW_NUMBER por categoria)`,`Receita acumulada por mês`],
+  [[`Qual a diferença entre <code>GROUP BY</code> e função de janela?`,`<code>GROUP BY</code> reduz várias linhas a uma por grupo. A janela calcula sobre o grupo mas mantém todas as linhas.`],
+   [`<code>ROW_NUMBER</code> e <code>RANK</code>: o que muda com empate?`,`<code>ROW_NUMBER</code> dá números diferentes mesmo com empate. <code>RANK</code> dá a mesma posição e pula a seguinte (1, 1, 3).`]]),
+ fo(`Mini projeto: análise de desempenho comercial`,
+  [`Responder perguntas de negócio combinando JOIN, CTE e janelas`,`Documentar premissas`],
+  [`Escreva as consultas do projeto da semana`,`Compare dois resultados manualmente para conferir se a consulta está certa`,`Suba o <code>.sql</code> e o README com perguntas e respostas`],
+  [[`Como conferir se um JOIN não duplicou linhas e inflou a receita?`,`Compare o total com a soma da tabela original, ou conte as linhas antes e depois. Se subiu sem motivo, há relação 1 para muitos não considerada.`],
+   [`Top produto por categoria com ROW_NUMBER.`,`<pre class="sql">WITH vendas_produto AS (
+  SELECT pr.categoria, pr.nome, SUM(i.quantidade) AS qtd
+  FROM itens_pedido i
+  JOIN produtos pr ON pr.id = i.produto_id
+  GROUP BY pr.categoria, pr.nome
+)
+SELECT categoria, nome, qtd
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY qtd DESC) AS rn
+  FROM vendas_produto
+) t
+WHERE rn = 1;</pre>`]]),
+ sv(`Revisão com desafios externos`,
+  [`HackerRank SQL treina o formato de testes de seleção`,`Ler o enunciado duas vezes antes de escrever`],
+  [`Resolva 5 desafios do HackerRank (Basic Select e Basic Join)`,`Refaça de memória a consulta de clientes sem pedidos`,`Faça o checkpoint abaixo`],
+  [[`Receita por cliente, do maior para o menor.`,`<pre class="sql">SELECT c.nome, SUM(i.quantidade * i.preco_unitario) AS receita
+FROM clientes c
+JOIN pedidos p ON p.cliente_id = c.id
+JOIN itens_pedido i ON i.pedido_id = p.id
+GROUP BY c.nome
+ORDER BY receita DESC;</pre>`],
+   [`Quando o <code>LEFT JOIN</code> vira um <code>INNER JOIN</code> sem querer?`,`Quando se filtra uma coluna da tabela da direita no WHERE (ex.: <code>WHERE p.status = 'pago'</code>), pois linhas com NULL somem. Coloque o filtro no ON.`]])
+],
+PJ(`Análise de desempenho comercial`,
+ `Um conjunto de consultas que responde perguntas de um gestor comercial usando JOINs, CTEs e funções de janela.`,
+ [`Modelo com 4 tabelas e dados de exemplo (script no repositório)`,`Receita por cliente e por categoria (JOIN)`,`Clientes sem pedidos (LEFT JOIN + IS NULL)`,`Clientes acima da média (CTE)`,`Ranking de clientes (janela)`,`Top produto por categoria (janela)`,`Receita acumulada por mês`,`Cada resultado conferido manualmente em pelo menos um caso`,`README com perguntas, consultas e conclusões`],
+ `Consigo explicar por que usei JOIN, CTE ou janela em cada consulta.`),
+[`SQLBolt`,`HackerRank SQL`,`Documentação PostgreSQL`]);
+
+SEM(6,'A',`Python III — Listas, dicionários e strings`,
+`Guardar e manipular coleções de dados, base de qualquer programa real. Fecha com um cadastro completo em terminal.`,
+[
+ sv(`Listas`,
+  [`Lista é uma sequência editável: <code>[10, 20, 30]</code>`,`Índices (o primeiro é 0; <code>-1</code> é o último) e fatiamento <code>lista[1:3]</code>`,`<code>append</code>, <code>remove</code>, <code>pop</code>, <code>len</code>, <code>in</code>`],
+  [`Lista de 5 notas: mostre maior, menor e média sem usar <code>max</code> e <code>min</code> (use laço)`,`Adicione e remova chamados de uma lista de pendentes`,`Mostre a lista invertida e só os 3 primeiros itens`],
+  [[`O que imprime? <pre class="py">notas = [8, 6, 9]
+notas.append(7)
+print(notas[-1], len(notas))</pre>`,`<code>7 4</code>. O último item é 7 e a lista agora tem 4 itens.`],
+   [`Qual a diferença entre <code>remove</code> e <code>pop</code>?`,`<code>remove(valor)</code> apaga a primeira ocorrência do valor. <code>pop(índice)</code> remove pela posição e devolve o item.`]]),
+ fo(`Laços em listas, ordenação e comprehensions`,
+  [`<code>for item in lista</code> e <code>enumerate</code>`,`<code>sort()</code> altera a lista; <code>sorted()</code> devolve uma nova`,`List comprehension: <code>[x * 2 for x in nums if x &gt; 0]</code>`],
+  [`Dada uma lista de salários, mostre só os maiores que 3000`,`Aplique 10% de aumento em quem ganha menos de 3000 (comprehension)`,`Mostre os 3 maiores salários em ordem decrescente`],
+  [[`Qual a diferença entre <code>sort()</code> e <code>sorted()</code>?`,`<code>lista.sort()</code> ordena a própria lista e devolve None. <code>sorted(lista)</code> devolve uma nova lista e mantém a original.`],
+   [`Reescreva com comprehension: dobrar os números positivos de <code>nums</code>.`,`<pre class="py">dobros = [x * 2 for x in nums if x &gt; 0]</pre>`]]),
+ sv(`Dicionários`,
+  [`Dicionário guarda pares chave e valor: <code>{"nome": "Ana", "setor": "TI"}</code>`,`Acesso <code>d["nome"]</code> ou <code>d.get("nome")</code>`,`<code>keys()</code>, <code>values()</code>, <code>items()</code>`],
+  [`Crie um dicionário de funcionário (nome, setor, salário) e atualize o salário`,`Percorra o dicionário e imprima "chave: valor"`,`Dada uma lista de status de chamados, conte quantos há de cada tipo`],
+  [[`Por que <code>d.get("x")</code> pode ser melhor que <code>d["x"]</code>?`,`<code>d["x"]</code> gera <code>KeyError</code> se a chave não existir. <code>d.get("x")</code> devolve None (ou um valor padrão) sem quebrar.`],
+   [`Como contar ocorrências de cada status numa lista?`,`<pre class="py">contagem = {}
+for s in status:
+    contagem[s] = contagem.get(s, 0) + 1</pre>`]]),
+ fo(`Estruturas aninhadas, tuplas e sets`,
+  [`Lista de dicionários = uma "tabela" na memória`,`Tupla: sequência imutável; set: valores únicos`,`Acumular totais por grupo com dicionário`],
+  [`Monte uma lista com 5 funcionários (dicionários) e filtre por setor`,`Calcule o total de salário por setor`,`Use <code>set</code> para listar os setores sem repetição`],
+  [[`Como somar o salário por setor numa lista de dicionários?`,`<pre class="py">total = {}
+for f in funcionarios:
+    total[f["setor"]] = total.get(f["setor"], 0) + f["salario"]</pre>`],
+   [`Quando usar tupla e quando usar lista?`,`Lista para dados que mudam. Tupla para um conjunto fixo (ex.: coordenadas, ou o retorno de uma função com vários valores).`]]),
+ sv(`Strings`,
+  [`<code>strip</code>, <code>lower</code>, <code>upper</code>, <code>title</code>, <code>replace</code>`,`<code>split</code> quebra em lista; <code>join</code> junta uma lista`,`Fatiamento e busca: <code>find</code>, <code>in</code>, <code>startswith</code>`],
+  [`Normalize " ana SILVA " para "Ana Silva"`,`Extraia o domínio de um e-mail (o que vem depois do @)`,`Conte as palavras de uma frase e a palavra mais longa`],
+  [[`Normalizar " ana SILVA ".`,`<pre class="py">nome = " ana SILVA ".strip().title()
+print(nome)  # Ana Silva</pre>`],
+   [`O que <code>"a,b,c".split(",")</code> devolve?`,`Uma lista: <code>["a", "b", "c"]</code>.`]]),
+ fo(`Mini projeto: cadastro de funcionários`,
+  [`Juntar listas, dicionários, funções e laços`,`Menu com Incluir, Buscar, Editar, Excluir e Listar`],
+  [`Implemente o projeto da semana`,`Teste com 10 cadastros e todas as opções`,`Commits por funcionalidade (incluir, buscar, editar...)`],
+  [[`Por que cada funcionário é um dicionário numa lista, e não várias listas paralelas?`,`Porque os dados de uma pessoa ficam juntos. Listas paralelas se desalinham fácil ao remover ou ordenar.`],
+   [`Como fazer a busca parcial por nome?`,`<code>if termo.lower() in f["nome"].lower():</code> dentro de um laço sobre a lista.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Reconstruir de memória uma função do projeto`,`Revisar commits e README`],
+  [`Refaça a função de busca parcial sem consultar`,`Refaça o total por setor sem consultar`,`Faça o checkpoint abaixo`],
+  [[`Dada <code>nums = [4, -1, 7, 0, -3]</code>, gere uma lista só com os positivos.`,`<pre class="py">pos = [n for n in nums if n &gt; 0]  # [4, 7]</pre>`],
+   [`Qual o erro? <pre class="py">d = {"a": 1}
+print(d["b"])</pre>`,`<code>KeyError: 'b'</code>: a chave não existe. Use <code>d.get("b")</code> ou verifique com <code>if "b" in d</code>.`]])
+],
+PJ(`Cadastro de funcionários em terminal`,
+ `Sistema de terminal com menu para cadastrar, buscar, editar, excluir e listar funcionários, com relatório por setor.`,
+ [`Cada funcionário é um dicionário (id, nome, setor, salário) numa lista`,`Menu com Incluir, Buscar por nome (parcial), Editar, Excluir e Listar`,`Validação: salário numérico e positivo, campos não vazios`,`Relatório: total de funcionários, folha por setor e média salarial`,`Funções separadas para cada ação`,`GitHub com README e commits por funcionalidade`],
+ `Consigo adicionar um campo novo (ex.: cargo) em menos de 10 minutos.`),
+[`Documentação Python`,`Exercism`,`Curso em Vídeo`]);
+
+SEM(7,'A',`Python IV — Arquivos, erros e módulos`,
+`Fazer o programa guardar dados, ler arquivos reais e não quebrar com entradas ruins. Aqui o Python começa a parecer trabalho de verdade.`,
+[
+ sv(`Ler e escrever arquivos de texto`,
+  [`<code>with open("arquivo.txt", "r", encoding="utf-8") as f:</code>`,`Modos: <code>r</code> lê, <code>w</code> apaga e escreve, <code>a</code> acrescenta`,`Ler linha a linha e com <code>readlines()</code>`],
+  [`Salve uma lista de chamados em <code>chamados.txt</code>, um por linha`,`Leia o arquivo e conte as linhas`,`Acrescente um novo chamado sem apagar os antigos`],
+  [[`Por que usar <code>with</code> ao abrir arquivos?`,`Ele fecha o arquivo automaticamente, mesmo se ocorrer erro no meio.`],
+   [`O que acontece se abrir um arquivo existente com <code>"w"</code>?`,`O conteúdo anterior é apagado. Para acrescentar use <code>"a"</code>.`]]),
+ fo(`CSV com o módulo csv`,
+  [`CSV é texto com valores separados por vírgula ou ponto e vírgula`,`<code>csv.DictReader</code> lê cada linha como dicionário`,`<code>csv.DictWriter</code> escreve; cuidado com <code>newline=""</code>`],
+  [`Leia um <code>vendas.csv</code> (gere com 30 linhas) e some o valor total`,`Gere um <code>resumo.csv</code> com total por categoria`,`Ignore linhas com valor vazio e conte quantas foram ignoradas`],
+  [[`O que <code>DictReader</code> devolve e de que tipo são os valores?`,`Uma linha por vez, como dicionário (coluna: valor). Todos os valores vêm como texto, então é preciso converter: <code>float(linha["valor"])</code>.`],
+   [`Soma de uma coluna de CSV.`,`<pre class="py">import csv
+total = 0
+with open("vendas.csv", newline="", encoding="utf-8") as f:
+    for linha in csv.DictReader(f):
+        total += float(linha["valor"])
+print(total)</pre>`]]),
+ sv(`JSON`,
+  [`JSON guarda dados estruturados em texto (parecido com dicionário e lista)`,`<code>json.load</code> lê e <code>json.dump</code> grava`,`<code>indent=2</code> e <code>ensure_ascii=False</code> deixam o arquivo legível`],
+  [`Salve o cadastro de funcionários da semana anterior em <code>funcionarios.json</code>`,`Ao iniciar o programa, carregue os dados do arquivo`,`Trate o caso do arquivo ainda não existir`],
+  [[`Por que usar <code>ensure_ascii=False</code>?`,`Para os acentos ficarem legíveis no arquivo (sem virar códigos como <code>\\u00e3</code>).`],
+   [`Qual a diferença entre <code>json.load</code> e <code>json.loads</code>?`,`<code>load</code> lê de um arquivo. <code>loads</code> lê de um texto (string).`]]),
+ fo(`try/except e módulos`,
+  [`<code>try</code>, <code>except ValueError</code>, <code>except FileNotFoundError</code>, <code>else</code>, <code>finally</code>`,`Criar seu módulo (<code>utils.py</code>) e importar funções`,`<code>pathlib</code> para caminhos de arquivos`],
+  [`Leia um arquivo que pode não existir e mostre uma mensagem clara`,`Converta valores de um CSV com tratamento de <code>ValueError</code>`,`Separe suas funções em <code>utils.py</code> e importe no programa principal`],
+  [[`Por que evitar um <code>except:</code> genérico sem tipo?`,`Porque esconde erros que você não esperava (inclusive bugs). Capture o erro específico que sabe tratar.`],
+   [`O que o <code>finally</code> garante?`,`Que o bloco roda sempre, com ou sem erro. Serve para liberar recursos.`]]),
+ sv(`Datas com datetime`,
+  [`<code>datetime.strptime(texto, "%d/%m/%Y")</code> converte texto em data`,`<code>strftime</code> formata data como texto`,`<code>timedelta</code> soma ou subtrai dias`],
+  [`Calcule os dias de atraso de uma entrega (prevista x realizada)`,`Filtre as vendas de um mês específico`,`Mostre datas no formato dd/mm/aaaa`],
+  [[`Qual a diferença entre <code>strptime</code> e <code>strftime</code>?`,`<code>strptime</code>: texto para data (parse). <code>strftime</code>: data para texto (format).`],
+   [`Dias entre 10/12/2026 e 25/12/2026.`,`<pre class="py">from datetime import datetime
+a = datetime.strptime("10/12/2026", "%d/%m/%Y")
+b = datetime.strptime("25/12/2026", "%d/%m/%Y")
+print((b - a).days)  # 15</pre>`]]),
+ fo(`Mini projeto: processador de vendas em CSV`,
+  [`Pipeline simples: ler, validar, transformar, gerar relatório`,`Registrar erros em vez de parar o programa`],
+  [`Implemente o projeto da semana`,`Teste com um CSV bagunçado (linhas vazias, valores inválidos, datas erradas)`,`Gere o relatório e o <code>erros.log</code>`],
+  [[`Por que registrar as linhas inválidas em um log em vez de parar?`,`Em processos reais um arquivo ruim não pode derrubar o resto. O log permite corrigir depois e saber o que ficou de fora.`],
+   [`Como garantir que seu programa roda em outra máquina?`,`README com versão do Python e passos de execução, e nenhum caminho fixo do seu computador no código (use caminhos relativos).`]]),
+ sv(`Revisão, Git e checkpoint`,
+  [`<code>.gitignore</code> para não subir lixo (arquivos temporários, dados sensíveis)`,`README bom: o que faz, como rodar, exemplo`,`Revisão de tudo o que veio na Fase de Python`],
+  [`Crie um <code>.gitignore</code> adequado e revise os repositórios das semanas 1, 2, 6 e 7`,`Refaça de memória a leitura de CSV com tratamento de erro`,`Faça o checkpoint abaixo`],
+  [[`Leia um arquivo e trate a ausência dele.`,`<pre class="py">try:
+    with open("dados.txt", encoding="utf-8") as f:
+        conteudo = f.read()
+except FileNotFoundError:
+    print("Arquivo não encontrado")</pre>`],
+   [`O que não deve ir para o GitHub?`,`Senhas, chaves de API, arquivos com dados pessoais reais e arquivos temporários ou pesados. Use <code>.gitignore</code>.`]])
+],
+PJ(`Processador de vendas em CSV`,
+ `Programa que lê um CSV de vendas (com linhas problemáticas), valida, calcula indicadores e gera relatório e log de erros.`,
+ [`Leitura de <code>vendas.csv</code> com DictReader`,`Validação de cada linha (valor numérico, data válida, campos obrigatórios)`,`Linhas inválidas vão para <code>erros.log</code> com o motivo`,`Relatório com total, média por categoria e vendas por mês`,`Funções divididas em módulos (<code>leitura.py</code>, <code>regras.py</code>, <code>relatorio.py</code>)`,`Relatório salvo em arquivo (CSV ou JSON)`,`GitHub com README e <code>.gitignore</code>`],
+ `Posso dar um CSV novo e o programa roda sem eu mexer no código.`),
+[`Documentação Python`,`Automate the Boring Stuff`,`Pro Git`]);
+
+/* ===== PARTE 3: Semanas 8 a 10 ===== */
+
+SEM(8,'A',`Pandas — Limpeza e análise de dados`,
+`Usar Python para tratar e analisar bases de dados. Você vai reaproveitar o <code>vendas.csv</code> da semana 7 e os conceitos de SQL (GROUP BY, JOIN) em outra linguagem.`,
+[
+ sv(`DataFrame, Series e leitura de dados`,
+  [`Instalar: <code>pip install pandas matplotlib</code>. Alternativa sem instalar: Google Colab`,`DataFrame é uma tabela; Series é uma coluna`,`<code>read_csv</code>, <code>head</code>, <code>info</code>, <code>describe</code>, <code>shape</code>`],
+  [`Carregue o <code>vendas.csv</code> e mostre as 5 primeiras linhas`,`Use <code>info()</code> e <code>describe()</code> e escreva 3 coisas que descobriu sobre a base`,`Liste as colunas e o tipo de cada uma`],
+  [[`Qual a diferença entre Series e DataFrame?`,`Series é uma coluna (uma dimensão, com índice). DataFrame é uma tabela com várias colunas.`],
+   [`O que o <code>df.info()</code> mostra?`,`Quantidade de linhas, colunas, tipo de cada coluna e quantos valores não nulos existem. Ajuda a achar nulos e tipos errados.`]]),
+ fo(`Seleção e filtros`,
+  [`Uma coluna: <code>df["valor"]</code>; várias: <code>df[["a", "b"]]</code>`,`Filtros com condições: <code>df[df["valor"] &gt; 100]</code>`,`<code>loc</code> (por rótulo), <code>iloc</code> (por posição), <code>sort_values</code>`],
+  [`Vendas da região Sul com total acima de 500`,`As 10 maiores vendas, em ordem decrescente`,`Só as colunas cliente, produto e total, de janeiro`],
+  [[`Filtro com duas condições (Sul e total maior que 500).`,`<pre class="py">df[(df["regiao"] == "Sul") &amp; (df["total"] &gt; 500)]</pre>Use <code>&amp;</code> e <code>|</code> com parênteses, não <code>and</code> e <code>or</code>.`],
+   [`Qual a diferença entre <code>loc</code> e <code>iloc</code>?`,`<code>loc</code> seleciona por nome de índice e coluna. <code>iloc</code> seleciona por posição numérica.`]]),
+ sv(`Valores ausentes e duplicados`,
+  [`<code>isna().sum()</code> conta nulos por coluna`,`<code>fillna</code>, <code>dropna</code>, <code>duplicated</code>, <code>drop_duplicates</code>`,`Decidir: preencher, remover ou manter? Depende do que a coluna significa`],
+  [`Conte nulos por coluna na sua base (insira alguns de propósito)`,`Preencha cliente vazio com "Não informado" e remova linhas sem valor`,`Encontre e remova linhas duplicadas`],
+  [[`Preencher cliente vazio com "Não informado".`,`<pre class="py">df["cliente"] = df["cliente"].fillna("Não informado")</pre>`],
+   [`Quando é melhor remover um nulo e quando preencher?`,`Remova se a linha fica sem valor útil (ex.: sem valor de venda). Preencha se o campo é secundário e dá para assumir um padrão sem distorcer a análise.`]]),
+ fo(`Tipos, datas, colunas novas e groupby`,
+  [`<code>pd.to_datetime</code>, <code>astype</code>, <code>.dt.month</code>`,`Nova coluna: <code>df["total"] = df["quantidade"] * df["valor_unitario"]</code>`,`<code>groupby</code> e <code>agg</code> (equivalente ao GROUP BY do SQL)`],
+  [`Converta a coluna data e crie as colunas mês e ano`,`Receita por região e por mês`,`Ticket médio e quantidade por categoria com <code>agg</code>`],
+  [[`Receita por região, da maior para a menor.`,`<pre class="py">df.groupby("regiao")["total"].sum().sort_values(ascending=False)</pre>`],
+   [`Como criar a coluna de mês a partir de uma data em texto?`,`<pre class="py">df["data"] = pd.to_datetime(df["data"])
+df["mes"] = df["data"].dt.month</pre>`]]),
+ sv(`merge, pivot_table e gráficos simples`,
+  [`<code>pd.merge(a, b, on="chave", how="left")</code> é o JOIN do Pandas`,`<code>pivot_table</code> cruza duas dimensões`,`Gráfico rápido: <code>.plot(kind="bar")</code>`],
+  [`Una vendas e uma tabela de produtos com merge (how="left")`,`Pivot de região por categoria com soma do total`,`Gráfico de barras da receita por mês`],
+  [[`Qual a diferença entre <code>how="inner"</code> e <code>how="left"</code> no merge?`,`<code>inner</code> mantém só as chaves que existem nas duas tabelas. <code>left</code> mantém todas da esquerda, com NaN onde não há correspondência.`],
+   [`Pivot de região por categoria somando o total.`,`<pre class="py">df.pivot_table(index="regiao", columns="categoria",
+               values="total", aggfunc="sum")</pre>`]]),
+ fo(`Mini projeto: análise exploratória de vendas`,
+  [`Fluxo: carregar, limpar, explorar, concluir`,`Notebook comentado (VS Code com Jupyter ou Google Colab)`],
+  [`Faça o projeto da semana em um notebook`,`Escreva em texto (células de markdown) o que cada etapa faz e o que descobriu`,`Suba o notebook no GitHub`],
+  [[`Por que escrever conclusões em texto no notebook, e não só mostrar tabelas?`,`Porque quem lê precisa da interpretação. Números sem leitura não viram decisão.`],
+   [`Como conferir que a limpeza não removeu linhas demais?`,`Compare <code>len(df)</code> antes e depois de cada etapa e registre quanto saiu e por quê.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Kaggle Learn: microcurso de Pandas, com exercícios`,`Refazer de memória`],
+  [`Faça 2 lições do microcurso de Pandas do Kaggle Learn`,`Refaça de memória o groupby da receita por região`,`Faça o checkpoint abaixo`],
+  [[`Como remover duplicados e contar quantas linhas restaram?`,`<pre class="py">df = df.drop_duplicates()
+print(len(df))</pre>`],
+   [`Qual a equivalência entre SQL e Pandas: <code>WHERE</code>, <code>GROUP BY</code> e <code>JOIN</code>?`,`<code>WHERE</code> = filtro booleano (<code>df[df["x"] &gt; 1]</code>); <code>GROUP BY</code> = <code>groupby</code>; <code>JOIN</code> = <code>merge</code>.`]])
+],
+PJ(`Análise exploratória de vendas (notebook)`,
+ `Um notebook que carrega uma base de vendas, limpa, analisa e conclui com recomendações.`,
+ [`Base com pelo menos 200 linhas e alguns problemas (nulos, duplicados, datas em texto)`,`Limpeza documentada (quantas linhas e por quê)`,`Colunas novas: total, mês e ano`,`5 perguntas respondidas com groupby e pivot_table`,`Pelo menos 2 gráficos`,`Seção final com 3 conclusões e 1 recomendação`,`Notebook no GitHub com README`],
+ `Uma pessoa lê o notebook de cima para baixo e entende o que você fez e por quê.`),
+[`Kaggle Learn`,`Documentação Pandas`,`Google Colab`]);
+
+SEM(9,'A',`Power BI I — Importar, modelar e visualizar`,
+`Transformar dados em um painel de leitura rápida. Power BI Desktop roda só em Windows; se não tiver, avise e adaptamos.`,
+[
+ sv(`Conceitos de BI e primeira importação`,
+  [`BI: transformar dados em indicadores para decisão`,`KPI: indicador-chave (receita, ticket médio, taxa de cancelamento)`,`Interface: páginas, painel Campos, Visualizações e Filtros`],
+  [`Instale o Power BI Desktop e importe o seu <code>vendas.csv</code> (ou Excel)`,`Crie um cartão com a receita e um gráfico de barras por região`,`Escreva 5 indicadores que um gestor comercial gostaria de ver`],
+  [[`O que é um KPI?`,`Um indicador-chave de desempenho: um número que mede se um objetivo está sendo atingido (ex.: receita mensal, taxa de resolução no 1º contato).`],
+   [`Qual a diferença entre uma categoria (dimensão) e um valor numérico (medida)?`,`Categoria descreve e agrupa (região, produto, mês). Valor numérico é o que se soma ou conta (receita, quantidade).`]]),
+ fo(`Power Query: limpar e transformar`,
+  [`As "etapas aplicadas" registram cada transformação e podem ser repetidas`,`Tipos, remover colunas, dividir/mesclar colunas, remover duplicados`,`Anexar (empilha linhas) e Mesclar (junta colunas, como JOIN)`],
+  [`Importe uma base suja e deixe tudo limpo no Power Query`,`Crie uma coluna condicional (ex.: porte do pedido: pequeno, médio ou grande)`,`Mescle vendas e produtos pela chave`],
+  [[`Qual a diferença entre Anexar e Mesclar?`,`Anexar empilha linhas de tabelas com colunas parecidas (como UNION). Mesclar junta colunas de tabelas relacionadas por uma chave (como JOIN).`],
+   [`Por que tratar os dados no Power Query e não nos visuais?`,`Porque a limpeza fica registrada, repetível e vale para todo o relatório. Arrumar visual por visual gera inconsistência.`]]),
+ sv(`Modelagem: fato, dimensão e calendário`,
+  [`Esquema estrela: uma tabela fato (vendas) ligada a dimensões (produtos, clientes, calendário)`,`Relacionamento um-para-muitos e direção do filtro`,`Tabela calendário: <code>Calendario = CALENDAR(DATE(2026,1,1), DATE(2027,12,31))</code>`],
+  [`Monte o modelo com vendas, produtos, clientes e calendário relacionados`,`Crie a tabela calendário com colunas de ano, mês e nome do mês, e marque como tabela de datas`,`Confirme no modo Modelo que os relacionamentos são 1 para muitos`],
+  [[`Por que separar fato e dimensões em vez de uma tabela gigante?`,`Evita repetir descrições, deixa o modelo mais leve e permite filtrar por qualquer dimensão de forma consistente.`],
+   [`Para que serve a tabela calendário?`,`Para usar datas de forma correta (mês, trimestre, comparação com ano anterior). As funções de inteligência de tempo dependem dela.`]]),
+ fo(`Visuais e boas práticas`,
+  [`Cartão (número), colunas/barras (comparar), linhas (tempo), tabela/matriz (detalhe)`,`Segmentações permitem filtrar por quem lê`,`Menos é mais: um assunto por página e títulos que dizem o que mostrar`],
+  [`Monte uma página com 4 visuais e uma segmentação`,`Troque um gráfico de pizza por barras e compare a leitura`,`Padronize cores e títulos`],
+  [[`Quando usar barras, linhas e pizza?`,`Barras para comparar categorias, linhas para evolução no tempo. Pizza só com poucas fatias e quando a parte do todo importa; no resto, barras leem melhor.`],
+   [`Cite 3 sinais de um painel poluído.`,`Muitas cores sem significado, mais de uma ideia por página, títulos genéricos, números sem formato e visuais sem relação com a pergunta.`]]),
+ sv(`Interatividade: filtros e drill`,
+  [`Filtros por visual, por página e por relatório`,`Drill down em hierarquias (ano, mês, dia)`,`Interações entre visuais e dicas de ferramentas`],
+  [`Crie uma hierarquia ano, mês e dia e use drill down`,`Configure um filtro de página só para o ano atual`,`Desative a interação entre dois visuais e entenda a diferença`],
+  [[`Qual a diferença entre filtro de visual, de página e de relatório?`,`Visual: afeta um gráfico. Página: afeta todos da página. Relatório: afeta todas as páginas.`],
+   [`O que a segmentação de dados faz que o painel de filtros não faz?`,`Deixa o filtro visível e clicável para quem lê o relatório.`]]),
+ fo(`Mini projeto: painel de vendas`,
+  [`Aplicar tudo em um relatório completo`,`Pensar em quem vai usar o painel`],
+  [`Faça o projeto da semana`,`Peça a alguém que explique o painel de volta para você, sem ajuda`,`Salve o <code>.pbix</code> e prints no repositório`],
+  [[`Como saber se o painel está claro?`,`Se uma pessoa nova encontra as respostas das perguntas principais em até 1 minuto, sem você explicar.`],
+   [`O que você incluiria no README de um projeto de Power BI?`,`Objetivo, fonte dos dados (fictícia), perguntas respondidas, prints e como abrir o arquivo.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Microsoft Learn: trilha de Power BI (módulos de modelagem e visualização)`,`Refazer de memória`],
+  [`Faça um módulo da trilha do Microsoft Learn`,`Refaça de memória o modelo estrela do projeto`,`Faça o checkpoint abaixo`],
+  [[`Como relacionar vendas e produtos?`,`Na visão de Modelo, ligando a coluna de chave (ex.: id do produto) da dimensão produtos à mesma coluna na tabela fato, com cardinalidade um-para-muitos.`],
+   [`O que é o esquema estrela?`,`Um modelo com uma tabela fato no centro (eventos e números) e dimensões ao redor (descrições), ligadas por chaves.`]])
+],
+PJ(`Painel de vendas no Power BI`,
+ `Um relatório de uma página com 5 indicadores, evolução mensal, ranking e filtros, conectado a uma base de vendas.`,
+ [`Dados tratados no Power Query`,`Modelo estrela com tabela calendário`,`5 indicadores em cartões (receita, quantidade, ticket médio, pedidos, clientes)`,`Evolução mensal da receita (linha)`,`Ranking de produtos e comparação por região (barras)`,`Segmentações por ano e categoria`,`Título que explica cada visual e formatação consistente`,`Arquivo <code>.pbix</code> e prints no GitHub`],
+ `Alguém entende o painel em 1 minuto sem você explicar.`,
+ `Checkpoint de nivelamento: tente montar um painel simples em 30 minutos antes de começar. Se sair bem, comprima: faça só Folga 1, Serviço 2 e a Folga 3.`),
+[`Microsoft Learn Power BI`,`Hashtag Treinamentos`]);
+
+SEM(10,'A',`Power BI II — DAX e dashboard comercial`,
+`Medidas em DAX e o primeiro dashboard completo para portfólio. Esta semana fecha a Fase 1: a base mais pedida nas vagas de entrada.`,
+[
+ sv(`Medidas e colunas calculadas`,
+  [`Medida é calculada na hora, conforme os filtros (<code>Receita = SUMX(Vendas, Vendas[Quantidade] * Vendas[ValorUnitario])</code>)`,`Coluna calculada vale por linha e fica gravada no modelo`,`<code>DIVIDE</code> evita divisão por zero`],
+  [`Crie 5 medidas: Receita, Pedidos (<code>DISTINCTCOUNT</code>), Ticket Médio (<code>DIVIDE</code>), Quantidade e Clientes`,`Use as medidas em cartões e em um gráfico`,`Crie uma coluna calculada (porte do pedido) e compare com fazer isso numa medida`],
+  [[`Qual a diferença entre medida e coluna calculada?`,`Medida é calculada sob demanda, no contexto de filtros do visual, e não ocupa espaço por linha. Coluna calculada é fixada linha a linha no modelo e ocupa memória.`],
+   [`Escreva a medida de ticket médio.`,`<pre class="dax">Ticket Médio = DIVIDE([Receita], [Pedidos])</pre>`]]),
+ fo(`CALCULATE e contexto de filtro`,
+  [`<code>CALCULATE</code> muda o filtro de uma medida`,`Filtro simples: <code>CALCULATE([Receita], Vendas[Regiao] = "Sul")</code>`,`<code>ALL</code> remove filtros (percentual do total)`],
+  [`Crie "Receita Sul" e "Receita Sudeste" e compare`,`Crie "% do total" por região`,`Mude uma segmentação e veja como cada medida reage`],
+  [[`Medida de % do total da receita.`,`<pre class="dax">% do Total =
+DIVIDE([Receita], CALCULATE([Receita], ALL(Vendas)))</pre>`],
+   [`O que é contexto de filtro?`,`O conjunto de filtros que atua sobre a medida no momento (linha, coluna, segmentação, filtros de página). A mesma medida dá resultados diferentes em cada contexto.`]]),
+ sv(`Inteligência de tempo`,
+  [`Precisa da tabela calendário marcada como tabela de datas`,`<code>SAMEPERIODLASTYEAR</code>, <code>TOTALYTD</code>`,`Variação percentual: (atual − anterior) / anterior`],
+  [`Crie "Receita Ano Anterior" e "Variação %"`,`Crie a receita acumulada do ano (YTD)`,`Mostre as duas em um gráfico de linhas por mês`],
+  [[`Receita do ano anterior.`,`<pre class="dax">Receita AA =
+CALCULATE([Receita], SAMEPERIODLASTYEAR(Calendario[Data]))</pre>`],
+   [`Por que a medida de ano anterior dá em branco se a calendário não está certa?`,`Porque as funções de tempo precisam de uma coluna de datas contínua e marcada como tabela de datas. Datas faltando ou sem relação com a fato quebram o cálculo.`]]),
+ fo(`Design e storytelling`,
+  [`Título que conclui: "Sul lidera, mas Norte cresceu 18%"`,`Hierarquia visual: o mais importante no topo e à esquerda`,`Cores com propósito (destaque e cinza)`],
+  [`Reescreva os títulos do painel para dizerem o que o gráfico mostra`,`Organize a página em: indicadores, tendência, detalhe`,`Faça uma versão sem cores berrantes: só destaque no que importa`],
+  [[`O que é um bom título de gráfico?`,`Um que diz a conclusão ou a pergunta que o gráfico responde, não só o nome do campo.`],
+   [`Por que usar cor só para destacar?`,`Porque se tudo é colorido, nada se destaca. Cinza no resto leva o olho para o que importa.`]]),
+ sv(`Documentar e exportar`,
+  [`Exportar páginas em PDF e salvar prints`,`Dicionário de medidas: nome, fórmula e o que mede`,`Só dados fictícios ou anonimizados no repositório`],
+  [`Exporte o dashboard em PDF e tire prints das páginas`,`Escreva o dicionário de medidas no README`,`Revise se há algum dado real ou sensível: troque por dados fictícios`],
+  [[`Por que documentar as medidas?`,`Para que qualquer pessoa entenda o que cada número significa e como é calculado; evita discussões sobre "qual receita está certa".`],
+   [`Por que não subir dados reais de empresa no GitHub?`,`Pode violar sigilo e a LGPD, e o repositório pode ficar público. Use dados fictícios ou anonimizados.`]]),
+ fo(`Mini projeto: dashboard comercial`,
+  [`Aplicar DAX, modelo e design em um dashboard de portfólio`,`Ensaiar a apresentação de 3 minutos`],
+  [`Faça o projeto da semana`,`Grave um áudio ou vídeo de 3 minutos explicando como se apresentasse ao gestor`,`Publique no GitHub com README, prints e PDF`],
+  [[`Como estruturar 3 minutos de apresentação?`,`1) Qual pergunta o dashboard responde. 2) Os 3 achados principais com números. 3) Uma recomendação.`],
+   [`Como você explica uma medida DAX para quem não é técnico?`,`Com o objetivo e um exemplo: "Ticket médio é quanto cada pedido rende em média: receita dividida pelo número de pedidos".`]]),
+ sv(`Revisão geral da Fase 1`,
+  [`Fechamento: Python, Excel, SQL, Git, Pandas e Power BI`,`Autoavaliação honesta e plano de reforço`],
+  [`Reabra os 5 projetos da Fase 1 e escreva 2 linhas sobre cada um (o que faz, o que aprendeu)`,`Preencha a autoavaliação abaixo (0 a 5) e marque o que precisa de reforço`,`Comece a se candidatar a vagas de dados e BI de entrada`],
+  [[`Explique em 1 minuto o seu dashboard.`,`Resposta pessoal. Estrutura: problema, dados usados, o que você construiu (modelo e medidas), principal conclusão e o que aprendeu.`],
+   [`Qual dos assuntos da Fase 1 você ainda não domina e como vai reforçar?`,`Resposta pessoal. Escolha um, defina um exercício de 30 minutos por dia durante 3 dias e refaça o checkpoint.`]])
+],
+PJ(`Dashboard comercial com DAX e apresentação`,
+ `Dashboard de 2 páginas com medidas em DAX, comparação com o ano anterior e uma apresentação de 3 minutos.`,
+ [`Modelo estrela com tabela calendário`,`Pelo menos 6 medidas (Receita, Pedidos, Ticket Médio, % do Total, Receita AA e Variação %)`,`Página 1: visão geral com KPIs e tendência`,`Página 2: detalhe por região e produto com segmentações`,`Títulos que concluem, cores com propósito`,`Dicionário de medidas no README`,`PDF, prints e <code>.pbix</code> com dados fictícios no GitHub`,`Apresentação de 3 minutos gravada ou ensaiada em voz alta`],
+ `Consigo explicar cada medida e as conclusões sem olhar anotações.`,
+ `Fim da Fase 1 (previsão: início de março): se algo atrasar, corte profundidade do DAX, nunca o Python ou o SQL.`),
+[`Microsoft Learn Power BI`,`Hashtag Treinamentos`],
+{marco:`🏁 <b>Marco da Fase 1:</b> Python básico, Excel, SQL, Git, Pandas e Power BI com projetos publicados. A partir daqui você já cobre os requisitos mais frequentes de vagas de dados e BI de entrada.`});
+
+/* ===== PARTE 4: Semanas 11 a 15 ===== */
+
+SEM(11,'B',`Git, orientação a objetos e testes`,
+`Começa a Fase 2. Trabalhar com ramificações no Git, modelar com classes e provar que o código funciona com testes automáticos.`,
+[
+ sv(`Git: branches e merge`,
+  [`Branch é uma linha de trabalho paralela, sem mexer na <code>main</code>`,`<code>git switch -c nome</code>, <code>git merge</code>, <code>git log --oneline</code>`,`Conflito de merge: dois lugares mudaram a mesma linha`],
+  [`Crie a branch <code>feature/busca</code> num projeto antigo, faça 2 commits e faça merge na <code>main</code>`,`Provoque um conflito simples de propósito e resolva`,`Visualize o histórico com <code>git log --oneline --graph</code>`],
+  [[`Para que serve uma branch?`,`Para desenvolver algo sem afetar a versão estável (<code>main</code>) até estar pronto para juntar.`],
+   [`O que é um conflito de merge e como resolver?`,`Duas branches alteraram o mesmo trecho. O Git marca os dois lados no arquivo; você escolhe o resultado final, salva, faz <code>git add</code> e conclui o merge com commit.`]]),
+ fo(`Classes e objetos`,
+  [`Classe é o molde; objeto é uma instância`,`<code>__init__</code> recebe os dados na criação; <code>self</code> é o próprio objeto`,`Métodos são funções dentro da classe`],
+  [`Crie a classe <code>Produto</code> (nome, preço, quantidade) com o método <code>valor_total()</code>`,`Crie a classe <code>Chamado</code> com status e o método <code>fechar()</code>`,`Crie 3 objetos de cada e imprima os resultados`],
+  [[`Qual a diferença entre classe e objeto?`,`Classe é a definição (o molde). Objeto é uma instância criada a partir dela, com seus próprios valores.`],
+   [`Implemente <code>Produto</code> com <code>valor_total()</code>.`,`<pre class="py">class Produto:
+    def __init__(self, nome, preco, quantidade):
+        self.nome = nome
+        self.preco = preco
+        self.quantidade = quantidade
+
+    def valor_total(self):
+        return self.preco * self.quantidade</pre>`]]),
+ sv(`Encapsulamento e propriedades`,
+  [`Atributo com <code>_</code> indica "uso interno" (convenção)`,`<code>@property</code> expõe leitura de forma controlada`,`Validar dentro da classe protege contra estados inválidos; <code>__str__</code> define como imprimir`],
+  [`Crie <code>ContaBancaria</code> com saldo protegido e <code>sacar()</code> que recusa se faltar saldo`,`Adicione <code>__str__</code> mostrando titular e saldo`,`Tente alterar o saldo "por fora" e veja o que a convenção protege (e o que não protege)`],
+  [[`Por que validar dentro da classe e não só no <code>input</code>?`,`Porque a classe é usada em vários lugares (terminal, API, testes). A regra dentro dela vale sempre.`],
+   [`Como fazer o saque lançar erro quando não há saldo?`,`<pre class="py">def sacar(self, valor):
+    if valor &gt; self._saldo:
+        raise ValueError("Saldo insuficiente")
+    self._saldo -= valor</pre>`]]),
+ fo(`Herança e composição`,
+  [`Herança: <code>class Gerente(Funcionario)</code> reaproveita e especializa`,`Composição: um objeto tem outros objetos (<code>Estoque</code> tem <code>Produto</code>s)`,`Regra prática: prefira composição, use herança para "é um tipo de"`],
+  [`Crie <code>Funcionario</code> e <code>Gerente</code> (com bônus) e calcule os salários`,`Crie <code>Estoque</code> que guarda uma lista de <code>Produto</code> e calcula o valor total`,`Escreva em 2 linhas por que escolheu herança ou composição em cada caso`],
+  [[`Quando preferir composição a herança?`,`Quando a relação é "tem um" (Estoque tem produtos) e quando herdar criaria dependência forte demais. Herança só para "é um tipo de".`],
+   [`O que é <code>super().__init__(...)</code>?`,`Chama o construtor da classe pai para que ela inicialize seus atributos antes da filha acrescentar os dela.`]]),
+ sv(`Testes automáticos com pytest`,
+  [`Instalar: <code>pip install pytest</code>; arquivos <code>test_*.py</code>`,`Teste é uma função com <code>assert</code>`,`Testar erros: <code>with pytest.raises(ValueError):</code>`],
+  [`Escreva 3 testes para <code>calcular_desconto</code> (normal, zero e limite)`,`Escreva 3 testes para <code>Produto</code> e 2 para <code>ContaBancaria</code>`,`Quebre o código de propósito e veja o teste falhar`],
+  [[`O que é um teste unitário e por que importa?`,`Um teste automático de uma peça pequena do código. Detecta quebras quando você muda algo e dá segurança para refatorar.`],
+   [`Teste que saque acima do saldo gera erro.`,`<pre class="py">import pytest
+
+def test_saque_sem_saldo():
+    conta = ContaBancaria("Ana", 100)
+    with pytest.raises(ValueError):
+        conta.sacar(500)</pre>`]]),
+ fo(`Mini projeto: estoque com classes e testes`,
+  [`Modelar o problema em classes`,`Cobrir as regras com testes`],
+  [`Implemente o projeto da semana`,`Rode <code>pytest</code> e garanta tudo verde`,`Faça o trabalho em uma branch e faça merge na <code>main</code>`],
+  [[`Que regras de negócio do estoque merecem teste?`,`Saída maior que o estoque (erro), entrada negativa (erro), valor total correto e estoque final após várias movimentações.`],
+   [`Por que fazer o projeto numa branch separada?`,`Para manter a <code>main</code> sempre funcionando e juntar só quando os testes passarem.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Reconstruir uma classe e um teste de memória`,`Rever README e commits`],
+  [`Refaça de memória a classe <code>Produto</code> e 2 testes`,`Refaça um merge com conflito do zero`,`Faça o checkpoint abaixo`],
+  [[`O que imprime? <pre class="py">class A:
+    def __init__(self):
+        self.x = 1
+a = A()
+a.x += 2
+print(a.x)</pre>`,`<code>3</code>.`],
+   [`Por que o teste deve ser independente dos outros?`,`Para falhar por um motivo só e rodar em qualquer ordem. Testes que dependem uns dos outros escondem a causa dos erros.`]])
+],
+PJ(`Controle de estoque com classes e testes`,
+ `Módulo de estoque em POO, com regras validadas e coberto por testes automáticos.`,
+ [`Classes <code>Produto</code> e <code>Estoque</code> (composição)`,`Entrada e saída de produtos com validação`,`Erro claro quando a saída é maior que o estoque`,`Relatório com valor total e produtos abaixo do mínimo`,`Pelo menos 6 testes com pytest, todos passando`,`Feito em branch e unido na main`,`README com como rodar os testes`],
+ `Mudo uma regra e os testes me avisam se algo quebrou.`),
+[`Pro Git`,`GitHub Docs`,`Documentação Python`,`pytest`]);
+
+SEM(12,'B',`Python com banco de dados`,
+`Persistir dados de verdade. Começa com SQLite (sem instalar nada) e termina conectando ao PostgreSQL que você já usa.`,
+[
+ sv(`SQLite com Python`,
+  [`<code>sqlite3</code> vem com o Python: o banco é um arquivo`,`<code>connect</code>, <code>cursor</code>, <code>execute</code>, <code>commit</code>, <code>fetchall</code>`,`Criar tabela com <code>CREATE TABLE IF NOT EXISTS</code>`],
+  [`Crie <code>estoque.db</code> com a tabela <code>produtos</code> (id, nome, quantidade)`,`Insira 5 produtos e liste todos`,`Feche a conexão corretamente`],
+  [[`Por que chamar <code>commit()</code> depois de um INSERT?`,`Para confirmar a transação. Sem o commit as alterações não ficam gravadas no arquivo.`],
+   [`Insira um produto com parâmetros.`,`<pre class="py">import sqlite3
+conn = sqlite3.connect("estoque.db")
+cur = conn.cursor()
+cur.execute("INSERT INTO produtos (nome, quantidade) VALUES (?, ?)", ("Mouse", 10))
+conn.commit()
+conn.close()</pre>`]]),
+ fo(`Consultas parametrizadas e segurança`,
+  [`Nunca monte SQL juntando texto do usuário`,`Parâmetros (<code>?</code> no SQLite) deixam o banco tratar o valor com segurança`,`SQL injection: entrada maliciosa vira comando`],
+  [`Busque produtos pelo nome usando parâmetro`,`Leia o que é SQL injection e explique com suas palavras em 3 linhas`,`Reescreva uma consulta feita com f-string para usar parâmetros`],
+  [[`O que é SQL injection?`,`Uma falha em que o texto digitado pelo usuário é interpretado como parte do comando SQL, permitindo ler, alterar ou apagar dados indevidamente.`],
+   [`Como se proteger?`,`Usar consultas parametrizadas, nunca concatenar entrada em SQL, e dar ao usuário do banco só as permissões necessárias.`]]),
+ sv(`CRUD completo`,
+  [`Funções <code>inserir</code>, <code>listar</code>, <code>buscar</code>, <code>atualizar</code>, <code>remover</code>`,`<code>fetchone</code> e <code>fetchall</code>`,`<code>row_factory</code> para linhas acessíveis por nome`],
+  [`Implemente as 5 funções para produtos`,`Adicione tratamento para id inexistente`,`Adicione a coluna <code>preco</code> e atualize as funções`],
+  [[`Quando usar <code>fetchone</code> e quando <code>fetchall</code>?`,`<code>fetchone</code> para um resultado (busca por id). <code>fetchall</code> para listas. Para tabelas muito grandes, itere em partes.`],
+   [`Como saber se um UPDATE realmente alterou alguma linha?`,`Pelo <code>cur.rowcount</code> depois do execute: se for 0, nenhuma linha atendeu ao WHERE.`]]),
+ fo(`Integrar POO com banco e movimentações`,
+  [`Camada de acesso a dados num módulo (<code>db.py</code>)`,`Tabela <code>movimentacoes</code> com chave estrangeira para <code>produtos</code>`,`Transação: ou grava tudo, ou nada`],
+  [`Separe o acesso ao banco em <code>db.py</code> e use no programa principal`,`Crie a tabela de movimentações (entrada ou saída, quantidade, data)`,`Ao registrar uma saída, atualize o estoque e grave a movimentação na mesma transação`],
+  [[`Por que separar o acesso ao banco em um módulo?`,`Para o resto do código não depender de detalhes do banco. Trocar SQLite por PostgreSQL muda só esse módulo.`],
+   [`Por que atualizar estoque e movimentação na mesma transação?`,`Para nunca ficar inconsistente: se a segunda gravação falhar, a primeira é desfeita (rollback).`]]),
+ sv(`PostgreSQL com Python e credenciais`,
+  [`<code>pip install "psycopg[binary]"</code> e <code>psycopg.connect(...)</code>; parâmetros com <code>%s</code>`,`Credenciais em variáveis de ambiente, nunca no código`,`Arquivo <code>.env</code> no <code>.gitignore</code> e um <code>.env.example</code> sem segredos`],
+  [`Conecte ao PostgreSQL local e liste as tabelas`,`Leia usuário e senha de variáveis de ambiente`,`Crie <code>.env.example</code> e coloque <code>.env</code> no <code>.gitignore</code>`],
+  [[`Por que não escrever a senha direto no código?`,`Porque o código vai para o GitHub e a senha fica exposta no histórico. Variáveis de ambiente mantêm o segredo fora do repositório.`],
+   [`Qual a diferença de placeholders entre sqlite3 e psycopg?`,`<code>sqlite3</code> usa <code>?</code>. <code>psycopg</code> usa <code>%s</code>.`]]),
+ fo(`Mini projeto: estoque com persistência`,
+  [`Evoluir o projeto da semana 11 para gravar em banco`,`Tratar erros de entrada e de banco`],
+  [`Implemente o projeto da semana`,`Teste que os dados continuam lá depois de fechar e abrir o programa`,`Documente a estrutura das tabelas no README`],
+  [[`Como provar que a persistência funciona?`,`Cadastre dados, feche o programa, abra de novo e confira que os dados continuam. Melhor ainda: um teste automático que faz isso.`],
+   [`O que o README deve mostrar sobre o banco?`,`As tabelas e colunas (um diagrama simples ou lista), as relações e como criar o banco do zero.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Reescrever de memória uma função de acesso ao banco`,`Revisão dos erros mais comuns`],
+  [`Refaça de memória <code>buscar_por_id</code> com parâmetro`,`Explique em voz alta o fluxo do projeto`,`Faça o checkpoint abaixo`],
+  [[`Escreva uma função que devolva um produto pelo id.`,`<pre class="py">def buscar_por_id(conn, id_produto):
+    cur = conn.cursor()
+    cur.execute("SELECT id, nome, quantidade FROM produtos WHERE id = ?", (id_produto,))
+    return cur.fetchone()</pre>`],
+   [`O que é uma transação?`,`Um conjunto de operações tratadas como uma unidade: todas concluem (commit) ou nenhuma vale (rollback).`]])
+],
+PJ(`Controle de estoque com persistência`,
+ `Sistema de estoque com tabelas de produtos e movimentações, acesso a dados isolado e transações.`,
+ [`Tabelas <code>produtos</code> e <code>movimentacoes</code> com chave estrangeira`,`Módulo <code>db.py</code> com CRUD parametrizado`,`Entrada e saída atualizam o estoque e gravam a movimentação na mesma transação`,`Erros tratados (produto inexistente, saída maior que o estoque)`,`Consulta de histórico de movimentações por produto`,`Credenciais fora do código (se usar PostgreSQL)`,`README com a estrutura das tabelas`],
+ `Explico como o Python conversa com o banco e por que usei transação.`),
+[`Documentação Python`,`Documentação PostgreSQL`,`DBeaver`]);
+
+SEM(13,'B',`HTTP e consumo de APIs`,
+`Entender como sistemas conversam pela internet e puxar dados reais de serviços públicos.`,
+[
+ sv(`Como funciona o HTTP`,
+  [`Cliente envia requisição; servidor devolve resposta`,`Métodos: GET, POST, PUT, PATCH, DELETE`,`Status: 200 ok, 201 criado, 400 pedido inválido, 401 sem autenticação, 404 não encontrado, 500 erro no servidor`],
+  [`Abra o DevTools do navegador (aba Network) em um site e identifique uma requisição, o método e o status`,`Instale o Postman e faça um GET em <code>https://jsonplaceholder.typicode.com/posts/1</code>`,`Escreva em 3 linhas o que viu no cabeçalho e no corpo da resposta`],
+  [[`Qual a diferença entre status 404 e 500?`,`404: o cliente pediu algo que não existe. 500: o servidor falhou ao processar.`],
+   [`Quando usar GET e quando usar POST?`,`GET para ler dados (sem alterar nada). POST para enviar dados e criar algo.`]]),
+ fo(`A biblioteca requests`,
+  [`<code>pip install requests</code>`,`<code>requests.get(url, params=..., timeout=10)</code>`,`<code>response.status_code</code>, <code>response.json()</code>, <code>raise_for_status()</code>`],
+  [`Liste os títulos dos 5 primeiros posts do JSONPlaceholder`,`Consulte um CEP numa API pública (ViaCEP) e mostre cidade e UF`,`Use <code>params</code> para filtrar posts por <code>userId</code>`],
+  [[`Por que usar <code>timeout</code>?`,`Sem ele o programa pode ficar esperando para sempre se o servidor não responder.`],
+   [`Consulte um CEP e mostre a cidade.`,`<pre class="py">import requests
+r = requests.get("https://viacep.com.br/ws/01001000/json/", timeout=10)
+r.raise_for_status()
+print(r.json()["localidade"])</pre>`]]),
+ sv(`Tratando erros e validando respostas`,
+  [`Falhas de rede: <code>requests.exceptions.RequestException</code>`,`Verificar status e campos antes de usar`,`API pode devolver erro dentro de um JSON com status 200`],
+  [`Trate a falta de internet e um CEP inexistente com mensagens claras`,`Valide que a resposta tem os campos esperados`,`Faça 3 tentativas com pausa quando a chamada falhar`],
+  [[`Por que não confiar que a resposta sempre vem completa?`,`APIs mudam, falham e devolvem erros. Validar evita que o programa quebre ou grave dado errado.`],
+   [`Como tratar falha de conexão?`,`<pre class="py">try:
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+except requests.exceptions.RequestException as e:
+    print("Falha na consulta:", e)</pre>`]]),
+ fo(`Guardar o que foi consultado`,
+  [`Gravar resultados em CSV ou SQLite`,`Cache simples: não consultar duas vezes a mesma coisa`,`Respeitar limites de uso da API (pausa entre chamadas)`],
+  [`Consulte 10 CEPs de uma lista e grave os resultados em uma tabela SQLite`,`Antes de consultar, verifique se o CEP já está gravado`,`Coloque uma pausa de meio segundo entre as chamadas`],
+  [[`Por que fazer cache das consultas?`,`Economiza tempo e evita estourar o limite da API ou sobrecarregá-la com chamadas repetidas.`],
+   [`O que é rate limit?`,`O limite de chamadas que a API permite por período. Passando dele, ela recusa (status 429) ou bloqueia o acesso.`]]),
+ sv(`POST, PUT, DELETE e autenticação`,
+  [`Enviar JSON: <code>requests.post(url, json=dados)</code>`,`Autenticação por chave de API em cabeçalho`,`Chave nunca vai para o GitHub`],
+  [`Faça um POST no JSONPlaceholder (ele simula a criação) e veja a resposta`,`Teste PUT e DELETE no Postman`,`Guarde uma chave fictícia em variável de ambiente e leia no código`],
+  [[`O que é uma chave de API e onde guardar?`,`Um código que identifica quem usa a API. Guarde em variável de ambiente ou arquivo <code>.env</code> fora do repositório.`],
+   [`Qual a diferença entre PUT e PATCH?`,`PUT substitui o recurso inteiro. PATCH altera só os campos enviados.`]]),
+ fo(`Mini projeto: consulta de CEPs em lote`,
+  [`Ler, consultar, validar, gravar e registrar falhas`,`Pipeline completo com uma API externa`],
+  [`Implemente o projeto da semana`,`Teste com CEPs válidos, inválidos e inexistentes`,`Gere o relatório final`],
+  [[`Como garantir que um erro numa linha não derruba o lote inteiro?`,`Tratando o erro por linha (<code>try/except</code> dentro do laço), registrando o problema no log e seguindo para a próxima.`],
+   [`Que dados você considera sensíveis numa lista de CEPs?`,`CEP junto com nome ou número pode identificar uma pessoa. Use dados fictícios no portfólio.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Refazer uma consulta com tratamento de erro de memória`,`Rever o que muda entre GET e POST`],
+  [`Refaça de memória uma chamada com <code>timeout</code>, tratamento de erro e leitura do JSON`,`Explique em voz alta o que acontece quando você digita uma URL`,`Faça o checkpoint abaixo`],
+  [[`O que significa o status 401? E o 429?`,`401: requisição sem autenticação válida. 429: você excedeu o limite de chamadas.`],
+   [`Como saber a estrutura do JSON antes de usar?`,`Imprimindo a resposta (<code>print(r.json())</code>), olhando no Postman ou lendo a documentação da API.`]])
+],
+PJ(`Consulta de CEPs em lote`,
+ `Programa que lê um CSV de CEPs, consulta uma API pública, valida os retornos, grava em banco e registra falhas.`,
+ [`Leitura de um CSV com 20 CEPs (alguns inválidos)`,`Consulta à API com timeout e pausa entre chamadas`,`Validação dos campos recebidos`,`Gravação em SQLite sem duplicar CEPs já consultados`,`Log de falhas com o motivo`,`Relatório final: consultas ok, falhas e cidades mais frequentes`,`README com como rodar e os limites da API`],
+ `O programa termina mesmo com CEPs inválidos e internet instável.`),
+[`Postman Academy`,`ViaCEP`,`JSONPlaceholder`,`MDN Web Docs`]);
+
+SEM(14,'B',`FastAPI I — Construindo uma API`,
+`Sair do consumo para a criação: sua própria API REST em Python, com documentação gerada automaticamente.`,
+[
+ sv(`Ambiente e primeira rota`,
+  [`Ambiente virtual: <code>python -m venv .venv</code> e ativar`,`<code>pip install fastapi uvicorn</code>`,`Rodar: <code>uvicorn main:app --reload</code> e abrir <code>/docs</code>`],
+  [`Crie o ambiente virtual e instale as dependências`,`Crie uma rota <code>GET /</code> que devolve <code>{"mensagem": "ok"}</code>`,`Explore a documentação automática em <code>/docs</code>`],
+  [[`Para que serve um ambiente virtual?`,`Isola as bibliotecas de cada projeto, evitando conflito de versões entre projetos.`],
+   [`O que o <code>--reload</code> faz?`,`Reinicia o servidor automaticamente quando você salva o código. Use em desenvolvimento.`]]),
+ fo(`GET, parâmetros de caminho e de consulta`,
+  [`Parâmetro de caminho: <code>/produtos/{id}</code>`,`Parâmetro de consulta: <code>/produtos?categoria=bebidas</code>`,`Tipagem valida automaticamente (<code>id: int</code>)`],
+  [`Crie <code>GET /produtos</code> (lista fixa em memória) e <code>GET /produtos/{id}</code>`,`Adicione o filtro por categoria via query`,`Teste um id que não é número e leia a resposta 422`],
+  [[`Qual a diferença entre parâmetro de caminho e de consulta?`,`Caminho identifica um recurso (<code>/produtos/3</code>). Consulta filtra ou ajusta a listagem (<code>?categoria=x</code>).`],
+   [`Por que a API devolve 422 quando se envia texto onde se espera número?`,`Porque a tipagem do parâmetro é validada automaticamente. 422 indica dado de entrada inválido.`]]),
+ sv(`POST e validação com Pydantic`,
+  [`<code>BaseModel</code> descreve o formato dos dados`,`O corpo da requisição é validado antes de chegar na função`,`Status 201 para criação`],
+  [`Crie o modelo <code>Produto</code> (nome, preço, categoria) com tipos`,`Crie <code>POST /produtos</code> com status 201`,`Envie um corpo inválido (preço como texto) e leia o erro`],
+  [[`Crie a rota POST de produtos.`,`<pre class="py">from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Produto(BaseModel):
+    nome: str
+    preco: float
+
+produtos = []
+
+@app.post("/produtos", status_code=201)
+def criar(p: Produto):
+    produtos.append(p)
+    return p</pre>`],
+   [`Qual a vantagem do Pydantic?`,`Valida e converte os dados automaticamente e gera a documentação do formato esperado, sem você escrever a validação.`]]),
+ fo(`PUT, PATCH, DELETE e erros 404`,
+  [`<code>PUT</code> substitui; <code>PATCH</code> altera parte; <code>DELETE</code> remove`,`<code>HTTPException(status_code=404, detail="...")</code>`,`Respostas consistentes e mensagens claras`],
+  [`Implemente PUT e DELETE para produtos em memória`,`Devolva 404 com mensagem clara quando o id não existe`,`Teste todos os métodos pelo <code>/docs</code> e pelo Postman`],
+  [[`Como devolver erro 404 numa rota?`,`<pre class="py">from fastapi import HTTPException
+raise HTTPException(status_code=404, detail="Produto não encontrado")</pre>`],
+   [`Qual status usar para exclusão com sucesso?`,`204 (sem conteúdo) é o mais comum, ou 200 com uma mensagem.`]]),
+ sv(`Organização: rotas, modelos e serviços`,
+  [`Separar em <code>routers/</code>, <code>models.py</code> e <code>services.py</code>`,`<code>APIRouter</code> agrupa rotas por assunto`,`Rota só recebe e responde; a regra de negócio fica no serviço`],
+  [`Separe o código em 3 arquivos`,`Mova a regra "preço não pode ser negativo" para o serviço`,`Garanta que tudo continua funcionando no <code>/docs</code>`],
+  [[`Por que não colocar toda a regra de negócio dentro da rota?`,`Porque a regra fica difícil de testar e reaproveitar. Rota recebe e responde; serviço decide.`],
+   [`Para que serve o <code>APIRouter</code>?`,`Para dividir as rotas em arquivos por tema e incluí-las no app principal com <code>app.include_router</code>.`]]),
+ fo(`Mini projeto: API de produtos (CRUD em memória)`,
+  [`CRUD completo com validação e erros tratados`,`Documentação automática como vitrine do projeto`],
+  [`Implemente o projeto da semana`,`Teste todos os cenários no Postman e salve a coleção`,`Escreva o README com exemplos de requisição`],
+  [[`Que cenários de erro uma API de produtos precisa tratar?`,`Id inexistente (404), dados inválidos (422), preço negativo (regra de negócio) e nome duplicado, se for proibido.`],
+   [`Por que exportar a coleção do Postman?`,`Qualquer pessoa consegue reproduzir os testes da API sem montar tudo de novo.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Refazer uma rota de memória`,`Explicar o que o FastAPI faz por você`],
+  [`Refaça de memória uma rota GET com parâmetro e 404`,`Explique em voz alta o caminho de uma requisição até a função`,`Faça o checkpoint abaixo`],
+  [[`O que o <code>uvicorn</code> faz?`,`É o servidor que recebe as requisições HTTP e as entrega ao aplicativo FastAPI.`],
+   [`Como descobrir os erros de validação de um corpo inválido?`,`A resposta 422 traz um JSON com o campo problemático e o motivo; também dá para ver no <code>/docs</code>.`]])
+],
+PJ(`API de produtos (CRUD em memória)`,
+ `API REST de produtos com validação, erros tratados e documentação automática.`,
+ [`Rotas: listar, buscar por id, criar, atualizar e excluir`,`Modelo Pydantic com validação (preço positivo)`,`404 e 422 com mensagens claras`,`Filtro por categoria na listagem`,`Código separado em rotas, modelos e serviços`,`Coleção do Postman exportada`,`README com exemplos de uso`],
+ `Alguém roda o projeto seguindo só o README.`),
+[`FastAPI`,`Postman Academy`,`Documentação Python`]);
+
+SEM(15,'B',`FastAPI II — Banco de dados e testes`,
+`Dar memória à API com PostgreSQL, proteger credenciais e provar que ela funciona com testes.`,
+[
+ sv(`Conectando a API ao PostgreSQL`,
+  [`Uma função que abre a conexão e a fecha ao final da requisição`,`Variáveis de ambiente para a URL do banco`,`Criar a tabela de produtos no início`],
+  [`Crie o banco <code>api_produtos</code> e a tabela de produtos`,`Faça a API se conectar usando variáveis de ambiente`,`Liste os produtos reais do banco no <code>GET /produtos</code>`],
+  [[`Por que abrir e fechar conexão por requisição (ou usar um pool)?`,`Conexões abertas e esquecidas esgotam o banco. Um pool reaproveita conexões de forma controlada.`],
+   [`O que você faria se o banco estivesse fora do ar?`,`Capturar o erro, registrar no log e devolver 503 (serviço indisponível) com mensagem genérica, sem expor detalhes internos.`]]),
+ fo(`Persistir o CRUD`,
+  [`INSERT, SELECT, UPDATE e DELETE com parâmetros`,`<code>RETURNING</code> devolve a linha criada no PostgreSQL`,`Mapear linhas do banco para o modelo da API`],
+  [`Implemente criar, atualizar e excluir no banco`,`Use <code>RETURNING id</code> para devolver o id criado`,`Verifique no DBeaver se as linhas estão certas`],
+  [[`Para que serve o <code>RETURNING</code>?`,`Devolve colunas da linha inserida ou alterada na mesma instrução, sem uma segunda consulta.`],
+   [`Por que continuar usando parâmetros e não f-strings?`,`Para evitar SQL injection e problemas com aspas e tipos.`]]),
+ sv(`Configuração e segurança`,
+  [`<code>.env</code> com segredos e <code>.env.example</code> sem segredos`,`<code>python-dotenv</code> carrega o <code>.env</code>`,`<code>.gitignore</code> evita subir o <code>.env</code>`],
+  [`Mova a configuração do banco para o <code>.env</code>`,`Crie o <code>.env.example</code> e confira o <code>.gitignore</code>`,`Verifique com <code>git status</code> que o <code>.env</code> não será enviado`],
+  [[`Por que ter um <code>.env.example</code>?`,`Mostra quais variáveis são necessárias, sem expor os valores reais.`],
+   [`Você subiu uma senha por engano. O que fazer?`,`Trocar a senha imediatamente (ela está no histórico), remover o arquivo e só depois limpar o histórico se necessário. Apagar o arquivo sozinho não basta.`]]),
+ fo(`Testes de API`,
+  [`<code>pip install pytest httpx</code>`,`<code>TestClient</code> chama a API sem subir servidor`,`Cenários: sucesso, 404 e 422`],
+  [`Escreva testes para criar, listar, buscar e excluir`,`Teste o 404 e o 422`,`Use um banco de testes separado (ou limpe os dados a cada teste)`],
+  [[`Teste simples de listagem.`,`<pre class="py">from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+
+def test_listar():
+    r = client.get("/produtos")
+    assert r.status_code == 200</pre>`],
+   [`Por que não testar contra o banco de produção?`,`Porque os testes criam e apagam dados. Use um banco separado ou dados descartáveis.`]]),
+ sv(`Logs e tratamento de erros`,
+  [`Módulo <code>logging</code> no lugar de <code>print</code>`,`Níveis: DEBUG, INFO, WARNING, ERROR`,`Não expor detalhes internos nas respostas de erro`],
+  [`Troque os <code>print</code> por <code>logging</code>`,`Registre cada criação e exclusão de produto`,`Garanta que erros de banco devolvem mensagem genérica ao cliente`],
+  [[`Por que <code>logging</code> em vez de <code>print</code>?`,`Tem níveis, data e hora, pode gravar em arquivo e ser filtrado em produção.`],
+   [`Por que não devolver a mensagem completa do erro de banco ao cliente?`,`Ela pode revelar nomes de tabelas, comandos e caminhos. Isso ajuda quem quer atacar a API.`]]),
+ fo(`Mini projeto: API com PostgreSQL e testes`,
+  [`API completa, testada e documentada`,`Qualidade vira diferencial de portfólio`],
+  [`Implemente o projeto da semana`,`Rode todos os testes e garanta o resultado verde`,`Escreva no README o diagrama do fluxo (cliente, API, banco)`],
+  [[`Como descrever o fluxo de uma requisição para o recrutador?`,`O cliente envia a requisição; a rota valida e chama o serviço; o serviço consulta o banco; o resultado volta como JSON com um status HTTP.`],
+   [`O que um recrutador técnico procura num repositório de API?`,`README claro, rodar sem dificuldade, testes, commits organizados e nenhum segredo exposto.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Explicar o fluxo completo da requisição ao banco`,`Refazer um teste de memória`],
+  [`Grave 2 minutos explicando o fluxo cliente, API e banco`,`Refaça de memória um teste de criação`,`Faça o checkpoint abaixo`],
+  [[`O que a rota <code>POST /produtos</code> faz até gravar no banco?`,`Recebe o JSON, o Pydantic valida, a rota chama o serviço, que abre conexão, executa o INSERT parametrizado, confirma a transação e devolve o produto com 201.`],
+   [`O que o teste automatizado garante e o que não garante?`,`Garante que os cenários testados continuam funcionando. Não garante ausência de bugs em cenários não testados.`]])
+],
+PJ(`API de produtos com PostgreSQL e testes`,
+ `Evolução da API da semana 14 para gravar em PostgreSQL, com configuração segura e testes automáticos.`,
+ [`CRUD completo persistido no PostgreSQL`,`Credenciais em <code>.env</code> (com <code>.env.example</code>)`,`Testes de sucesso, 404 e 422`,`Logs de criação e exclusão`,`Erros de banco sem expor detalhes`,`Diagrama do fluxo no README`,`Repositório limpo, sem segredos`],
+ `Explico o caminho de uma requisição até o banco e de volta.`),
+[`FastAPI`,`Documentação PostgreSQL`,`pytest`,`GitHub Docs`]);
+
+/* ===== PARTE 5: Semanas 16 a 20 ===== */
+
+SEM(16,'B',`Web essencial — HTML, CSS e JavaScript`,
+`Muitas vagas pedem JavaScript. Aqui o objetivo é conseguir montar uma página que consome a sua API, sem tentar virar front-end.`,
+[
+ sv(`HTML semântico e formulários`,
+  [`Tags semânticas: <code>header</code>, <code>main</code>, <code>section</code>, <code>footer</code>`,`Formulários: <code>form</code>, <code>input</code>, <code>label</code>, <code>button</code>`,`Tabelas e listas para dados`],
+  [`Monte uma página com cabeçalho, uma tabela de produtos e um formulário de cadastro`,`Associe cada <code>input</code> a um <code>label</code>`,`Valide no navegador que a página abre sem erros no console`],
+  [[`Por que usar tags semânticas em vez de só <code>div</code>?`,`Acessibilidade (leitores de tela), SEO e código mais legível.`],
+   [`Para que serve o atributo <code>for</code> do <code>label</code>?`,`Liga o rótulo ao campo pelo <code>id</code>; clicar no texto foca o campo e leitores de tela anunciam corretamente.`]]),
+ fo(`CSS: box model, flexbox e responsividade`,
+  [`Seletores, cores, tipografia`,`Box model: conteúdo, padding, borda e margem`,`Flexbox para alinhar; <code>@media</code> para adaptar ao celular`],
+  [`Estilize a página da sessão anterior com cartões de produto`,`Centralize e distribua os cartões com flexbox`,`Faça o layout ficar em coluna única abaixo de 600px de largura`],
+  [[`Quais as partes do box model?`,`Conteúdo, <code>padding</code> (espaço interno), <code>border</code> (borda) e <code>margin</code> (espaço externo).`],
+   [`Quando usar flexbox e quando grid?`,`Flexbox para alinhar em uma direção (linha ou coluna). Grid para layouts em duas dimensões, com linhas e colunas.`]]),
+ sv(`JavaScript: fundamentos comparados ao Python`,
+  [`<code>let</code>, <code>const</code>, funções, arrays e objetos`,`Comparar com <code>===</code>, não <code>==</code>`,`<code>map</code>, <code>filter</code> (parecidos com list comprehension)`],
+  [`Reescreva 3 funções que você fez em Python agora em JavaScript`,`Filtre uma lista de produtos com preço acima de 50 usando <code>filter</code>`,`Use o console do navegador para testar`],
+  [[`Qual a diferença entre <code>let</code> e <code>const</code>?`,`<code>let</code> permite reatribuir o valor. <code>const</code> não permite reatribuição (o conteúdo de um objeto pode mudar). Prefira <code>const</code>.`],
+   [`Por que usar <code>===</code>?`,`Compara valor e tipo, sem conversões surpreendentes (<code>"5" == 5</code> é true; <code>"5" === 5</code> é false).`]]),
+ fo(`DOM e eventos`,
+  [`<code>document.querySelector</code>, <code>addEventListener</code>`,`Criar e remover elementos pelo código`,`Ler valores de um formulário`],
+  [`Crie uma lista de tarefas: adicionar, marcar e remover itens`,`Faça um contador de cliques`,`Valide um formulário e mostre mensagens de erro na página`],
+  [[`O que é o DOM?`,`A representação da página como uma árvore de elementos que o JavaScript pode ler e alterar.`],
+   [`Como reagir ao clique de um botão?`,`<pre class="js">const botao = document.querySelector("#salvar");
+botao.addEventListener("click", () =&gt; {
+  console.log("clicou");
+});</pre>`]]),
+ sv(`fetch, JSON e CORS`,
+  [`<code>fetch(url)</code> com <code>async/await</code>`,`<code>resposta.json()</code> converte o corpo em objeto`,`CORS: o navegador bloqueia chamadas entre origens, a menos que o servidor permita`],
+  [`Consuma o JSONPlaceholder e liste os resultados na página`,`Configure o CORS na sua API FastAPI (<code>CORSMiddleware</code>)`,`Trate o erro de rede mostrando uma mensagem na página`],
+  [[`Liste produtos da API.`,`<pre class="js">async function carregar() {
+  const resposta = await fetch("http://127.0.0.1:8000/produtos");
+  const produtos = await resposta.json();
+  produtos.forEach(p =&gt; console.log(p.nome));
+}</pre>`],
+   [`O que é CORS e por que aparece o erro?`,`Regra do navegador: uma página de uma origem só chama outra origem se o servidor autorizar. Resolva na API liberando a origem do seu front-end.`]]),
+ fo(`Mini projeto: painel web da API de produtos`,
+  [`Interface simples ligada ao backend que você criou`,`Listar, cadastrar e excluir produtos`],
+  [`Implemente o projeto da semana`,`Teste cenários de erro (API desligada, campo vazio)`,`Publique no GitHub Pages ou grave um vídeo curto mostrando funcionando`],
+  [[`Como a interface sabe que a API está fora do ar?`,`O <code>fetch</code> falha (erro de rede) ou o status não é 200. Trate com <code>try/catch</code> e mostre uma mensagem.`],
+   [`Por que validar no front-end e também na API?`,`O front melhora a experiência. A API é a barreira de segurança, porque qualquer um pode chamar a API sem passar pelo seu front.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Refazer uma função de DOM de memória`,`Rever o fluxo da página até a API`],
+  [`Refaça de memória o <code>fetch</code> com tratamento de erro`,`Explique em voz alta o caminho do clique até o banco`,`Faça o checkpoint abaixo`],
+  [[`Qual a diferença entre <code>querySelector</code> e <code>getElementById</code>?`,`<code>getElementById</code> busca por id. <code>querySelector</code> aceita qualquer seletor CSS (id, classe, tag) e devolve o primeiro encontrado.`],
+   [`Por que o <code>fetch</code> não rejeita automaticamente um status 404?`,`Porque a requisição em si concluiu. Verifique <code>resposta.ok</code> e trate o erro por conta própria.`]])
+],
+PJ(`Painel web da API de produtos`,
+ `Página HTML/CSS/JS que consome a API de produtos: lista, cadastra e exclui.`,
+ [`Tabela de produtos carregada da API`,`Formulário de cadastro com validação`,`Botão de excluir com confirmação`,`Mensagens de erro quando a API falha`,`CORS configurado na API`,`Layout responsivo (celular e computador)`,`README com como rodar API e página`],
+ `Uso o painel sem abrir o console e sem erros.`),
+[`MDN Web Docs`,`freeCodeCamp`,`JSONPlaceholder`]);
+
+SEM(17,'B',`Projeto integrador I — Pipeline de indicadores`,
+`Juntar tudo em um projeto só: dados chegam, são tratados, vão para o banco e viram indicadores. Use dados fictícios de atendimento (chamados de suporte), nunca dados reais da empresa.`,
+[
+ sv(`Problema, requisitos e arquitetura`,
+  [`Começar pelas perguntas do gestor: o que ele precisa decidir?`,`Requisito funcional (o que faz) e não funcional (como: segurança, desempenho)`,`Diagrama simples do fluxo: arquivo, Python, banco, API, dashboard`],
+  [`Escreva 1 página: problema, usuários, 8 indicadores (ex.: tempo médio de resolução, volume por categoria, taxa de reabertura) e o fluxo`,`Desenhe o diagrama (papel ou ferramenta gratuita) e fotografe`,`Escreva um script que gere 2000 chamados fictícios com <code>random</code> e semente fixa`],
+  [[`Por que definir os indicadores antes de codar?`,`Porque eles dizem quais dados são necessários, como modelar o banco e o que testar. Sem isso você constrói algo e depois descobre que falta informação.`],
+   [`Qual a diferença entre requisito funcional e não funcional?`,`Funcional é o que o sistema faz (calcular tempo médio). Não funcional é a qualidade esperada (responder em menos de 2 s, proteger dados).`]]),
+ fo(`Ingestão e limpeza com Pandas`,
+  [`Ler os arquivos, padronizar colunas e tipos`,`Tratar nulos, duplicados e datas inválidas`,`Calcular o tempo de resolução e a violação de prazo (SLA)`],
+  [`Carregue os CSVs fictícios e padronize os nomes das colunas`,`Calcule <code>tempo_resolucao_horas</code> e a coluna <code>dentro_do_prazo</code>`,`Registre quantas linhas foram descartadas e por quê`],
+  [[`Como calcular o tempo de resolução em horas?`,`<pre class="py">df["abertura"] = pd.to_datetime(df["abertura"])
+df["fechamento"] = pd.to_datetime(df["fechamento"])
+df["horas"] = (df["fechamento"] - df["abertura"]).dt.total_seconds() / 3600</pre>`],
+   [`Como evitar que limpeza "silenciosa" distorça os indicadores?`,`Registrando quantas linhas foram removidas ou corrigidas em cada etapa e conferindo se esse volume é aceitável.`]]),
+ sv(`Modelagem do banco`,
+  [`Separar chamados, categorias e agentes em tabelas`,`Chaves primárias e estrangeiras`,`Índice em colunas muito consultadas (data, categoria)`],
+  [`Escreva o script de criação das tabelas`,`Desenhe o diagrama de entidades (3 tabelas)`,`Crie um índice na coluna de data e explique o motivo`],
+  [[`Por que ter uma tabela de categorias separada?`,`Evita repetir e escrever errado os nomes ("Rede", "rede ", "REDE") e facilita renomear em um lugar só.`],
+   [`O que um índice faz?`,`Acelera buscas e filtros numa coluna, com o custo de mais espaço e escrita um pouco mais lenta.`]]),
+ fo(`Carga no PostgreSQL e consultas dos indicadores`,
+  [`Carregar o DataFrame no banco com segurança`,`Consultas dos indicadores com JOIN, CTE e janelas`,`Salvar as consultas em arquivos versionados`],
+  [`Carregue os dados tratados no PostgreSQL`,`Escreva as consultas dos 8 indicadores`,`Confira 2 indicadores calculando também no Pandas`],
+  [[`Como conferir se o resultado do SQL bate com o do Pandas?`,`Calculando o mesmo indicador nos dois e comparando. Se divergir, o problema é na junção, no filtro ou no tratamento de nulos.`],
+   [`Por que versionar as consultas SQL no Git?`,`Para ter histórico, revisar mudanças e reproduzir os indicadores no futuro.`]]),
+ sv(`Testes dos cálculos`,
+  [`Testar as funções que calculam tempo e SLA`,`Casos de borda: chamado ainda aberto, datas invertidas`,`Dados mínimos de exemplo para os testes`],
+  [`Escreva 5 testes para as funções de cálculo`,`Teste o chamado sem fechamento e o fechamento antes da abertura`,`Rode <code>pytest</code> e corrija o que quebrar`],
+  [[`Por que testar datas invertidas?`,`Porque dados reais têm erros. O programa precisa decidir o que fazer (descartar, corrigir ou sinalizar) em vez de gerar um tempo negativo.`],
+   [`Quanta cobertura de testes é suficiente?`,`Não há número mágico. Cubra as regras de negócio e os casos de borda dos cálculos que sustentam os indicadores.`]]),
+ fo(`Entrega: pipeline de ponta a ponta`,
+  [`Um comando só roda tudo: <code>python pipeline.py</code>`,`Logs mostram cada etapa`,`README com o diagrama`],
+  [`Implemente o projeto da semana`,`Rode o pipeline do zero em um banco vazio para provar que funciona`,`Suba tudo no GitHub com README e diagrama`],
+  [[`Como provar que o pipeline é reprodutível?`,`Apagando o banco, rodando do zero seguindo só o README e obtendo os mesmos indicadores.`],
+   [`O que registrar nos logs do pipeline?`,`Início e fim de cada etapa, volume de linhas lidas, descartadas e gravadas, e qualquer erro com o motivo.`]]),
+ sv(`Revisão e checkpoint`,
+  [`Explicar a arquitetura em voz alta`,`Rever os pontos fracos do projeto`],
+  [`Grave 2 minutos explicando o fluxo dos dados`,`Liste 3 pontos fracos do projeto e como melhoraria`,`Faça o checkpoint abaixo`],
+  [[`Explique em 1 minuto o que seu pipeline faz.`,`Resposta pessoal. Estrutura: de onde vêm os dados, como são tratados, onde ficam, quais indicadores saem e como você verificou que estão certos.`],
+   [`Que decisão técnica do projeto você mudaria hoje?`,`Resposta pessoal. Escolha uma, explique o motivo e o custo da mudança.`]])
+],
+PJ(`Pipeline de indicadores de atendimento`,
+ `Pipeline que lê chamados fictícios, trata os dados, grava no PostgreSQL e calcula indicadores com SQL.`,
+ [`Base fictícia de 2000 chamados gerada por script`,`Limpeza com Pandas e registro das linhas descartadas`,`Banco com tabelas relacionadas e índice`,`8 indicadores em SQL`,`Testes dos cálculos de tempo e SLA`,`<code>python pipeline.py</code> roda tudo do zero`,`README com diagrama do fluxo e decisões técnicas`],
+ `Alguém reproduz o projeto do zero só lendo o README.`),
+[`Documentação Pandas`,`Documentação PostgreSQL`,`pytest`]);
+
+SEM(18,'B',`Projeto integrador II — API, dashboard e apresentação`,
+`Colocar uma API e um dashboard em cima do pipeline e fechar o projeto principal do portfólio.`,
+[
+ sv(`API de indicadores`,
+  [`Rotas de leitura: <code>/indicadores/resumo</code> e <code>/indicadores/por-categoria</code>`,`Reaproveitar as consultas SQL do projeto anterior`,`Resposta em JSON com nomes claros`],
+  [`Crie a API que devolve o resumo e a quebra por categoria`,`Teste no <code>/docs</code> e no Postman`,`Garanta que nenhuma rota expõe dados pessoais`],
+  [[`Por que a API devolve indicadores já calculados em vez de dados brutos?`,`Reduz tráfego, protege dados detalhados e deixa a regra de cálculo num lugar só.`],
+   [`Que nome de campo é melhor: <code>t</code> ou <code>tempo_medio_resolucao_horas</code>?`,`O segundo. Nome claro com unidade evita interpretação errada.`]]),
+ fo(`Filtros, testes e validação`,
+  [`Parâmetros de período e categoria`,`Validar datas (início menor que fim)`,`Testes com <code>TestClient</code>`],
+  [`Adicione filtros por período e categoria`,`Valide os parâmetros e devolva 422 quando inválidos`,`Escreva 5 testes de API`],
+  [[`Como validar que a data inicial é anterior à final?`,`Na rota, comparando e lançando <code>HTTPException(status_code=422, ...)</code> se for inválido.`],
+   [`Por que paginar ou limitar resultados em rotas de listagem?`,`Para não sobrecarregar o banco e a rede com milhares de linhas de uma vez.`]]),
+ sv(`Dashboard conectado aos dados`,
+  [`Power BI pode conectar ao PostgreSQL ou a CSV exportados`,`Se a conexão ao PostgreSQL pedir driver, exporte os indicadores para CSV`,`Reaproveitar o modelo estrela e as medidas`],
+  [`Conecte o Power BI aos dados do projeto (banco ou CSV)`,`Crie as medidas dos principais indicadores`,`Monte a primeira página com os KPIs`],
+  [[`Por que não conectar o dashboard diretamente à tabela bruta?`,`Porque o modelo fica pesado e inconsistente. Melhor usar tabelas tratadas e um modelo estrela.`],
+   [`Qual indicador deve vir primeiro no topo do dashboard?`,`O que responde a pergunta principal do gestor (ex.: percentual de chamados dentro do prazo).`]]),
+ fo(`Dashboard final`,
+  [`Duas páginas: visão geral e detalhe`,`Títulos que concluem e cores com propósito`,`Dicionário de medidas`],
+  [`Finalize as 2 páginas com segmentações`,`Escreva o dicionário de medidas`,`Exporte PDF e prints`],
+  [[`O que você coloca na página de detalhe?`,`Quebras por categoria, agente e período, para o gestor investigar o que o KPI da página principal indica.`],
+   [`Como saber que o dashboard está pronto?`,`Quando a pergunta principal é respondida em até 1 minuto por alguém que não participou do projeto.`]]),
+ sv(`Documentação final`,
+  [`README: o que é, arquitetura, como rodar, decisões e limitações`,`Capturas de tela e diagrama`,`Seção "O que eu faria depois"`],
+  [`Escreva o README principal do projeto`,`Inclua prints do dashboard e da documentação da API`,`Peça a uma pessoa para seguir o README e anote onde ela travou`],
+  [[`Por que incluir limitações no README?`,`Mostra maturidade: você sabe onde o projeto é frágil e o que melhoraria.`],
+   [`O que torna um README bom para recrutadores?`,`Resumo de 2 linhas, imagem, tecnologias, como rodar em poucos passos e o que você aprendeu.`]]),
+ fo(`Entrega final e apresentação de 3 minutos`,
+  [`Duas versões: executiva e técnica`,`Ensaio em voz alta e gravação`,`Perguntas difíceis esperadas`],
+  [`Implemente o fechamento do projeto da semana`,`Grave a apresentação de 3 minutos e assista criticamente`,`Prepare respostas para 5 perguntas difíceis (ex.: "por que PostgreSQL?")`],
+  [[`Como estruturar a versão técnica?`,`Problema, arquitetura (diagrama), uma decisão técnica difícil, resultado e o que aprendeu.`],
+   [`Resposta para "por que escolheu PostgreSQL?"`,`Resposta pessoal. Base: é banco relacional gratuito e amplamente usado, suporta SQL avançado (CTE, janelas) e se encaixa bem em dados estruturados como chamados.`]]),
+ sv(`Revisão da Fase 2`,
+  [`Fechamento: Git, POO, testes, banco, APIs, web e integração`,`Autoavaliação e portfólio`],
+  [`Liste os projetos do portfólio com 2 linhas sobre cada um`,`Preencha a autoavaliação (0 a 5) das competências`,`Escolha o que reforçar nas semanas finais`],
+  [[`Qual projeto você mostraria primeiro e por quê?`,`Resposta pessoal. Costuma ser o integrador, porque junta dados, banco, API e visualização num problema realista.`],
+   [`O que o seu portfólio ainda não comprova?`,`Resposta pessoal. Exemplos comuns: trabalho em equipe, deploy, testes de integração. Defina como cobrir um deles.`]])
+],
+PJ(`Projeto principal: indicadores de atendimento (API e dashboard)`,
+ `Fecha o projeto integrador: API de indicadores, dashboard e apresentação de 3 minutos.`,
+ [`API com rotas de resumo e de quebra por categoria, com filtros`,`Testes de API passando`,`Dashboard de 2 páginas com medidas documentadas`,`README principal com arquitetura, como rodar e limitações`,`PDF e prints do dashboard`,`Apresentação de 3 minutos gravada`,`Repositório limpo, sem segredos e sem dados reais`],
+ `Consigo apresentar o projeto para um gestor e para um técnico.`),
+[`FastAPI`,`Microsoft Learn Power BI`,`GitHub Docs`],
+{marco:`🏁 <b>Marco da Fase 2:</b> projeto integrador publicado, com banco, API, testes e dashboard. Núcleo de dev e dados concluído (previsão: início de maio).`});
+
+SEM(19,'C',`Simulados técnicos`,
+`Treinar sob pressão de tempo o que costuma cair em testes de seleção: Python, SQL, Excel e raciocínio lógico. Os processos de grandes empresas costumam ter testes online antes das entrevistas.`,
+[
+ sv(`Python cronometrado`,
+  [`Regra: 30 minutos, sem consulta, depois confira`,`Se travar por 5 minutos, escreva o raciocínio em comentários e passe para a próxima`,`Leia o enunciado duas vezes`],
+  [`Resolva as 3 questões do bloco abaixo em 30 minutos`,`Anote o tempo gasto em cada uma`,`Refaça de memória a que mais demorou`],
+  [[`Soma dos números pares de uma lista.`,`<pre class="py">def soma_pares(nums):
+    return sum(n for n in nums if n % 2 == 0)</pre>`],
+   [`Conte as palavras de uma frase, ignorando maiúsculas e minúsculas.`,`<pre class="py">def contar(frase):
+    c = {}
+    for p in frase.lower().split():
+        c[p] = c.get(p, 0) + 1
+    return c</pre>`]]),
+ fo(`SQL cronometrado`,
+  [`Regra: 40 minutos para 5 consultas`,`Use o modelo de clientes, pedidos, itens e produtos`,`Confira o resultado com um caso pequeno`],
+  [`Top 3 clientes por receita`,`Pedidos por mês`,`Clientes com mais de 2 pedidos`,`Produtos nunca vendidos`,`Receita acumulada por mês`],
+  [[`Top 3 clientes por receita.`,`<pre class="sql">SELECT c.nome, SUM(i.quantidade * i.preco_unitario) AS receita
+FROM clientes c
+JOIN pedidos p ON p.cliente_id = c.id
+JOIN itens_pedido i ON i.pedido_id = p.id
+GROUP BY c.nome
+ORDER BY receita DESC
+LIMIT 3;</pre>`],
+   [`Clientes com mais de 2 pedidos.`,`<pre class="sql">SELECT c.nome, COUNT(p.id) AS pedidos
+FROM clientes c
+JOIN pedidos p ON p.cliente_id = c.id
+GROUP BY c.id, c.nome
+HAVING COUNT(p.id) &gt; 2;</pre>`]]),
+ sv(`Excel cronometrado`,
+  [`Caso prático: base de vendas com 500 linhas`,`Tarefas típicas: SOMASES, PROCX, tabela dinâmica, gráfico`,`Entregar com uma frase de conclusão`],
+  [`Em 30 minutos: calcule receita por região, traga o nome do vendedor com PROCX e monte uma dinâmica por mês`,`Escreva 3 linhas de conclusão`,`Compare o resultado com o de um colega ou refaça de outra forma`],
+  [[`Receita da região Sul em janeiro com SOMASES.`,`<code>=SOMASES(Total; Região; "Sul"; Mês; 1)</code>, trocando pelos nomes das suas colunas.`],
+   [`Como achar o produto com maior receita?`,`Tabela dinâmica por produto, soma da receita, ordenada de forma decrescente. Ou <code>=ÍNDICE(Produto; CORRESP(MÁXIMO(Receita); Receita; 0))</code>.`]]),
+ fo(`Lógica e raciocínio`,
+  [`Testes de lógica: sequências, porcentagens, regras de três, raciocínio`,`Resolva no papel, sem calculadora quando possível`,`Treine a leitura atenta do enunciado`],
+  [`Resolva as perguntas do bloco abaixo em 15 minutos`,`Faça mais 10 exercícios de sequências e porcentagem`,`Anote que tipo de erro você mais comete (distração, conta, interpretação)`],
+  [[`Qual o próximo número? 2, 6, 18, 54, ?`,`162. Cada termo é o anterior multiplicado por 3.`],
+   [`Um produto de R$ 200 sobe 10% e depois cai 10%. Qual o preço final?`,`R$ 198. Primeiro: 200 × 1,10 = 220. Depois: 220 × 0,90 = 198. Aumento e queda de 10% não se anulam.`]]),
+ sv(`Caderno de erros`,
+  [`Registrar cada erro: o que errei, por quê e a correção`,`Agrupar por assunto`,`Refazer os erros 2 dias depois`],
+  [`Crie o caderno de erros (planilha ou arquivo) com tudo dos simulados`,`Marque os 3 assuntos com mais erros`,`Refaça de memória 3 questões erradas`],
+  [[`Por que registrar o motivo do erro e não só a resposta certa?`,`Porque o motivo (conceito, distração, tempo) mostra o que treinar. Só decorar a resposta não evita o mesmo erro.`],
+   [`Como saber se um assunto está consolidado?`,`Quando você refaz a questão dias depois, sem consulta e sem erro, e consegue explicar o porquê.`]]),
+ fo(`Simulado completo e relatório`,
+  [`2h30 corridas: Python, SQL, Excel e lógica`,`Ambiente de prova: sem consulta e sem interrupção`,`Corrigir no final`],
+  [`Faça o simulado completo cronometrado (monte um com as questões das sessões anteriores e novas de Beecrowd e HackerRank)`,`Corrija e calcule o percentual de acerto por área`,`Escreva o relatório de desempenho`],
+  [[`Como definir a nota de corte pessoal?`,`Resposta pessoal. Sugestão: 70% por área. Abaixo disso, a área entra no plano de reforço.`],
+   [`O que fazer na prova quando não sabe responder?`,`Registrar o raciocínio parcial, seguir adiante e voltar no fim. Em muitos testes cada questão vale pouco e o tempo é o recurso escasso.`]]),
+ sv(`Plano de reforço`,
+  [`Transformar o relatório em um plano de 7 dias`,`Reforço curto e frequente vence maratona`,`Reteste no final`],
+  [`Monte o plano com 3 áreas fracas e um exercício de 30 minutos por dia`,`Execute os 2 primeiros dias`,`Defina a data do reteste`],
+  [[`Por que reteste?`,`Para medir se o reforço funcionou. Sem reteste você só sente que melhorou.`],
+   [`Qual a melhor hora do dia para estudar a área mais fraca?`,`Resposta pessoal. Em geral na sessão da manhã do serviço, quando você está mais descansado.`]])
+],
+PJ(`Relatório de desempenho nos simulados`,
+ `Um relatório com os resultados dos simulados, o caderno de erros e o plano de reforço com reteste.`,
+ [`Simulado de Python, SQL, Excel e lógica cronometrado`,`Percentual de acerto por área`,`Caderno de erros com motivo e correção`,`3 áreas fracas identificadas`,`Plano de 7 dias executado`,`Reteste feito, com a comparação antes e depois`],
+ `Sei dizer onde estou forte e onde preciso melhorar, com números.`),
+[`Beecrowd`,`HackerRank SQL`,`Exercism`]);
+
+SEM(20,'C',`Entrevistas, inglês técnico e candidaturas`,
+`Preparar a conversa: apresentar você, contar o que fez e provar o que sabe. Currículo e LinkedIn ficam por sua conta, em paralelo.`,
+[
+ sv(`Apresentação pessoal de 60 a 90 segundos`,
+  [`Estrutura: quem sou, o que estudo e fiz, o que busco`,`Incluir um projeto com um número`,`Terminar ligando com a vaga`],
+  [`Escreva a apresentação em 6 linhas`,`Grave e ouça, cortando o que for enrolação`,`Faça uma versão de 30 segundos`],
+  [[`O que não deve entrar numa apresentação de 60 segundos?`,`Detalhes de tudo o que já fez, desculpas por pouca experiência e informações pessoais irrelevantes.`],
+   [`Como citar um projeto de forma convincente?`,`Com problema, o que você construiu e um resultado: "Montei um pipeline que calcula 8 indicadores de atendimento e roda do zero com um comando".`]]),
+ fo(`Histórias no método STAR`,
+  [`STAR: Situação, Tarefa, Ação, Resultado`,`Use experiências reais: suporte de TI, projetos acadêmicos e os projetos do portfólio`,`Foque na sua ação e no resultado`],
+  [`Escreva 5 histórias STAR: um problema resolvido, um erro e o que aprendeu, uma situação de trabalho em equipe, um prazo apertado e um aprendizado rápido`,`Treine contar cada uma em 2 minutos`,`Anote o resultado com número, quando existir`],
+  [[`Por que o resultado importa no STAR?`,`Porque mostra o efeito do que você fez. Sem resultado, a história vira só descrição de tarefa.`],
+   [`Como falar de um erro numa entrevista?`,`Descreva o erro com honestidade, o que fez para corrigir e o que mudou no seu processo para não repetir.`]]),
+ sv(`Perguntas técnicas básicas`,
+  [`Explicar com palavras simples: HTTP, banco relacional, Git, POO, JOIN`,`Responder em 30 a 60 segundos, com exemplo`,`Dizer "não sei, mas faria assim" quando for o caso`],
+  [`Grave respostas de 1 minuto para 5 perguntas do bloco abaixo`,`Peça a alguém para fazer perguntas de acompanhamento`,`Anote o que você enrolou ou não soube explicar`],
+  [[`Explique o que é um JOIN para quem não é técnico.`,`É juntar duas tabelas pelo que elas têm em comum. Exemplo: ligar a tabela de pedidos à de clientes pelo código do cliente para ver o nome ao lado de cada pedido.`],
+   [`Qual a diferença entre uma lista e um dicionário em Python?`,`Lista é uma sequência acessada por posição. Dicionário guarda pares chave e valor, acessados pela chave.`]]),
+ fo(`Explicar os seus projetos`,
+  [`Roteiro por projeto: problema, solução, ferramentas, decisão difícil, aprendizado`,`Preparar a resposta a "o que você faria diferente?"`,`Entrevista simulada gravada`],
+  [`Escreva o roteiro de 2 minutos do projeto integrador e do dashboard`,`Faça uma entrevista simulada de 20 minutos e grave`,`Assista e liste 3 melhorias`],
+  [[`"O que você faria diferente neste projeto?"`,`Resposta pessoal. Uma boa resposta cita uma limitação real (ex.: faltou teste de integração), por que ocorreu e como corrigiria.`],
+   [`"Quanto do código você escreveu sozinho?"`,`Resposta honesta. Se usou IA, diga como: para o trabalho braçal, e que você revisou e consegue explicar cada decisão.`]]),
+ sv(`Inglês técnico`,
+  [`Ler documentação e README em inglês`,`Vocabulário: request, response, endpoint, query, schema, dataset`,`Explicar um projeto em inglês em 1 minuto`],
+  [`Leia um trecho da documentação do FastAPI ou do Pandas em inglês e resuma em português`,`Escreva em inglês o resumo do seu projeto principal (5 linhas)`,`Grave 1 minuto explicando o projeto em inglês`],
+  [[`Como dizer em inglês: "Eu construí uma API que calcula indicadores de atendimento"?`,`"I built an API that calculates customer support metrics."`],
+   [`Como explicar um JOIN em inglês?`,`"A JOIN combines rows from two tables based on a related column."`]]),
+ fo(`Candidaturas e radar de vagas`,
+  [`Programas de estágio das grandes empresas costumam abrir entre agosto e novembro, com um segundo ciclo em meados do ano`,`Acompanhe vagas avulsas em Gupy, CIEE, Nube, IEL e Vagas.com`,`Compare o que as vagas pedem com o seu portfólio`],
+  [`Liste 10 vagas reais de estágio ou júnior e anote os requisitos mais repetidos`,`Marque o que você já cobre e o que falta`,`Escolha 3 vagas para se candidatar nesta semana`],
+  [[`Como transformar os requisitos recorrentes em plano de estudo?`,`Contando quantas vezes cada requisito aparece nas vagas, comparando com o seu portfólio e priorizando o que mais aparece e você ainda não tem.`],
+   [`Vale se candidatar sem cumprir todos os requisitos?`,`Vale quando você cobre a maior parte dos requisitos principais. Requisitos desejáveis costumam ser diferenciais, não eliminatórios.`]]),
+ sv(`Retrospectiva e próximo ciclo`,
+  [`O que funcionou e o que não funcionou na rotina`,`Escolher a próxima trilha de aprofundamento`,`Manter um ritmo sustentável`],
+  [`Escreva 3 coisas que funcionaram e 3 que não funcionaram`,`Escolha o foco do próximo ciclo (por exemplo: SQL avançado, React, Java, estatística, cloud básica)`,`Defina a meta dos próximos 90 dias`],
+  [[`Como escolher o próximo foco?`,`Pelas vagas que mais te interessam: veja o que mais aparece nelas, o que você mais gosta de fazer e onde você tem mais lacuna.`],
+   [`Como manter a rotina depois que o roadmap acabar?`,`Menos horas, mais regularidade: manter 3 sessões fixas por semana e um projeto novo por mês.`]])
+],
+PJ(`Pacote de entrevista e portfólio`,
+ `Um repositório de portfólio e um documento de preparação com apresentação, histórias STAR e roteiros dos projetos.`,
+ [`Apresentação pessoal de 60 a 90 segundos`,`5 histórias STAR escritas`,`Roteiro de 2 minutos de cada projeto principal`,`Respostas gravadas para 5 perguntas técnicas`,`Repositório de portfólio com os projetos, 2 linhas e link para cada um`,`Resumo do projeto principal em inglês`,`Lista de 10 vagas reais com requisitos comparados`],
+ `Faço uma entrevista simulada de 20 minutos sem travar.`),
+[`Gupy`,`CIEE`,`Nube`,`IEL Carreiras`,`Vagas.com`],
+{marco:`🏁 <b>Fim do roadmap (previsão: fim de maio):</b> portfólio com projetos publicados, simulados feitos e preparação de entrevistas. Daqui em diante o foco é se candidatar e aprofundar conforme as vagas.`});
+
+/* ===== PARTE 6: Temas para estudar antes (EST) e treino de lógica (LOG) ===== */
+
+/* ---------- ESTUDAR ANTES: um array de temas por sessão, na ordem das sessões da semana ---------- */
+EST(0,[
+ [`Como instalar Python e VS Code no seu sistema operacional`,`O que é o terminal e comandos básicos de pasta (cd, ls ou dir, mkdir)`]
+]);
+EST(1,[
+ [`O que é um programa e como o Python executa o código`,`Python: print() e input()`,`Variáveis e tipos de dados: int, float, str, bool`],
+ [`Conversão de tipos: int(), float(), str()`,`Operadores aritméticos (+ - * / // % **)`,`f-strings e formatação de números`],
+ [`Operadores de comparação e operadores lógicos (and, or, not)`,`Estrutura if/else e indentação`],
+ [`if/elif/else com várias faixas`,`Validação de entrada de dados`,`Ordem de avaliação das condições`],
+ [`Tipos de erro em Python (SyntaxError, NameError, TypeError, IndentationError)`,`Como ler a mensagem de erro (traceback)`,`Depuração com print()`],
+ [`Git: init, add, commit e push (o que é um repositório)`,`Como criar um README.md (Markdown básico)`,`Como planejar um programa: entradas, regras e saídas`],
+ [`Refatoração: nomes de variáveis claros e comentários`,`Legibilidade de código (PEP 8 básico)`]
+]);
+EST(2,[
+ [`Estrutura de repetição for e a função range()`,`Acumuladores e contadores`],
+ [`Estrutura while`,`break e continue`,`Validação com laço (repetir até a entrada ser válida)`],
+ [`Funções em Python: def, parâmetros e return`,`Diferença entre print e return`,`Escopo de variáveis (local e global)`],
+ [`Parâmetros com valor padrão`,`Retorno de vários valores`,`Docstrings`],
+ [`Como decompor um problema em passos`,`Casos limite e testes manuais`,`Como usar o Beecrowd e o Exercism`],
+ [`Combinar funções e laços em um programa`,`Separar o cálculo da entrada e saída de dados`],
+ [`Recuperação ativa: reconstruir de memória como técnica de estudo`]
+]);
+EST(3,[
+ [`Excel: referências relativas, absolutas e mistas`,`Funções SE, E e OU`,`Formatar dados como Tabela`],
+ [`Funções SOMASES, CONT.SES e MÉDIASES`,`Função SEERRO`],
+ [`PROCV: sintaxe e correspondência exata`,`PROCX`,`ÍNDICE + CORRESP`],
+ [`Limpeza de dados: ARRUMAR, MAIÚSCULA e PRI.MAIÚSCULA`,`Remover duplicados`,`Texto para colunas`,`Validação de dados (lista suspensa)`],
+ [`Tabela dinâmica: criar e configurar campos`,`Segmentação de dados`,`Como escolher o tipo de gráfico`],
+ [`Estatística descritiva: média, mediana e moda`,`Desvio padrão e percentis`,`Correlação (CORREL)`],
+ [`Como montar uma aba de resumo executivo`]
+]);
+EST(4,[
+ [`Banco de dados relacional: tabelas, linhas e colunas`,`Chave primária`,`Instalação do PostgreSQL e do DBeaver`,`CREATE TABLE, INSERT e SELECT`],
+ [`WHERE com AND, OR e NOT`,`IN, BETWEEN e LIKE`,`ORDER BY, LIMIT e DISTINCT`],
+ [`Funções de agregação: COUNT, SUM, AVG, MIN e MAX`,`COUNT(*) e COUNT(coluna)`,`Apelidos com AS`],
+ [`GROUP BY`,`HAVING e a diferença para o WHERE`,`EXTRACT para partes de uma data`],
+ [`UPDATE e DELETE com WHERE`,`Valores NULL: IS NULL e COALESCE`,`Transações: BEGIN, COMMIT e ROLLBACK (noção)`],
+ [`Como transformar uma pergunta de negócio em consulta SQL`,`Boas práticas de formatação de SQL`],
+ [`SQLBolt: lições de consultas básicas`]
+]);
+EST(5,[
+ [`Chave estrangeira e relacionamento um para muitos`,`INNER JOIN`],
+ [`LEFT JOIN e quando usar`,`Encadear vários JOINs`,`Achar registros sem correspondência (LEFT JOIN com IS NULL)`],
+ [`Subconsultas no WHERE e no FROM`,`IN e NOT IN com subconsulta`],
+ [`CTE (WITH)`,`CTEs encadeadas`],
+ [`Funções de janela: OVER, PARTITION BY e ORDER BY`,`ROW_NUMBER, RANK e SUM() OVER`],
+ [`Como conferir se um JOIN duplicou linhas`,`Como documentar consultas`],
+ [`HackerRank SQL: formato dos desafios`]
+]);
+EST(6,[
+ [`Listas: criação, índices e fatiamento`,`append, remove, pop, len e in`],
+ [`Percorrer listas com for e enumerate`,`sort() e sorted()`,`List comprehension`],
+ [`Dicionários: criar, acessar e atualizar`,`get(), keys(), values() e items()`,`Contar ocorrências com dicionário`],
+ [`Lista de dicionários`,`Tuplas`,`Conjuntos (set)`],
+ [`Métodos de string: strip, lower, upper, title e replace`,`split() e join()`,`Fatiamento de strings`],
+ [`Menu de opções com while`,`Organização de um CRUD em funções`],
+ [`Reconstrução de memória de uma função`]
+]);
+EST(7,[
+ [`Ler e escrever arquivos: open() e with`,`Modos r, w e a`,`Codificação utf-8`],
+ [`Módulo csv: reader, DictReader e DictWriter`,`Delimitadores e newline em CSV`],
+ [`Formato JSON e o módulo json (load e dump)`,`Diferença entre json.load e json.loads`],
+ [`try, except, else e finally`,`Exceções comuns (ValueError, FileNotFoundError, KeyError)`,`Criar e importar módulos`,`pathlib (noção)`],
+ [`Módulo datetime: strptime, strftime e timedelta`,`Diferença entre data e texto`],
+ [`Validação de dados em arquivos`,`Registro de erros em arquivo de log`],
+ [`Arquivo .gitignore`,`Como escrever um README claro`]
+]);
+EST(8,[
+ [`Instalação do pandas e ambiente (VS Code ou Google Colab)`,`Pandas: Series e DataFrame`,`read_csv, head, info e describe`],
+ [`Seleção de colunas e filtros booleanos`,`loc e iloc`,`sort_values`],
+ [`Valores ausentes: isna, fillna e dropna`,`Duplicados: duplicated e drop_duplicates`],
+ [`to_datetime e a propriedade .dt`,`Criar colunas novas`,`groupby e agg`],
+ [`merge (joins no Pandas)`,`pivot_table`,`Gráficos rápidos com plot()`],
+ [`Análise exploratória: roteiro de perguntas`,`Notebooks (Jupyter) e células de Markdown`],
+ [`Kaggle Learn: microcurso de Pandas`]
+]);
+EST(9,[
+ [`O que é Business Intelligence e o que é KPI`,`Instalação e interface do Power BI Desktop`,`Importação de CSV e Excel`],
+ [`Power Query: etapas aplicadas`,`Transformações: tipos, dividir e mesclar colunas, remover duplicados`,`Anexar e Mesclar consultas`],
+ [`Modelo estrela: tabela fato e dimensões`,`Relacionamentos e cardinalidade`,`Tabela calendário`],
+ [`Tipos de visuais e quando usar cada um`,`Segmentação de dados`,`Boas práticas de design de relatório`],
+ [`Filtros de visual, de página e de relatório`,`Hierarquias e drill down`,`Interação entre visuais`],
+ [`Como organizar uma página de dashboard`,`Como validar os números do painel contra a fonte`],
+ [`Microsoft Learn: trilha de Power BI`]
+]);
+EST(10,[
+ [`DAX: medidas e colunas calculadas`,`SUMX, DISTINCTCOUNT e DIVIDE`],
+ [`CALCULATE`,`Contexto de filtro`,`ALL`],
+ [`Inteligência de tempo: SAMEPERIODLASTYEAR e TOTALYTD`,`Requisitos da tabela calendário`],
+ [`Storytelling com dados`,`Hierarquia visual e uso de cor`],
+ [`Exportar relatório para PDF`,`Como documentar medidas`,`LGPD: dados pessoais e anonimização`],
+ [`Como apresentar um dashboard em 3 minutos`],
+ [`Autoavaliação técnica: como mapear lacunas`]
+]);
+EST(11,[
+ [`Git: branches (switch e merge)`,`Conflitos de merge`,`git log`],
+ [`POO: classes, objetos e atributos`,`__init__ e self`,`Métodos`],
+ [`Encapsulamento e convenção de atributos privados`,`@property`,`__str__`],
+ [`Herança e super()`,`Composição ou herança`],
+ [`Testes automatizados: o que é um teste unitário`,`pytest: assert e pytest.raises`],
+ [`Como pensar em regras de negócio testáveis`,`Fluxo de trabalho com uma branch por funcionalidade`],
+ [`Revisão de POO e testes`]
+]);
+EST(12,[
+ [`Módulo sqlite3: connect, cursor, execute e commit`,`CREATE TABLE IF NOT EXISTS`],
+ [`SQL injection`,`Consultas parametrizadas`],
+ [`CRUD com sqlite3`,`fetchone e fetchall`,`rowcount`],
+ [`Camada de acesso a dados (separar o banco em um módulo)`,`Chave estrangeira em SQLite e PostgreSQL`,`Transações e rollback`],
+ [`psycopg: conexão com PostgreSQL`,`Variáveis de ambiente (os.environ)`,`python-dotenv e arquivo .env`],
+ [`Como documentar a estrutura das tabelas`],
+ [`Revisão de acesso a dados`]
+]);
+EST(13,[
+ [`Como funciona o HTTP: requisição e resposta`,`Métodos HTTP`,`Códigos de status`,`DevTools do navegador: aba Network (noção)`],
+ [`Biblioteca requests: get, params e timeout`,`response.json() e raise_for_status()`],
+ [`Exceções do requests`,`Validação de resposta JSON`,`Novas tentativas (retry)`],
+ [`Cache simples de consultas`,`Rate limit e boas práticas ao consumir APIs`],
+ [`POST, PUT, PATCH e DELETE`,`Autenticação com chave de API (cabeçalhos)`,`Postman: criar e salvar requisições`],
+ [`Pipeline de ingestão em lote`,`Log de falhas`],
+ [`Revisão de HTTP e APIs`]
+]);
+EST(14,[
+ [`Ambientes virtuais (venv)`,`FastAPI: primeira rota`,`uvicorn e documentação em /docs`],
+ [`Parâmetros de caminho e de consulta`,`Validação por tipagem (erro 422)`],
+ [`Pydantic: BaseModel`,`Rota POST e corpo da requisição`,`Status 201`],
+ [`PUT, PATCH e DELETE`,`HTTPException e erro 404`],
+ [`APIRouter e organização em módulos`,`Separação entre rota e serviço`],
+ [`Como documentar uma API com exemplos`,`Exportar a coleção do Postman`],
+ [`Revisão de FastAPI`]
+]);
+EST(15,[
+ [`Conexão da API com o PostgreSQL`,`Pool de conexões (noção)`],
+ [`RETURNING no PostgreSQL`,`Mapeamento entre linhas do banco e modelos`],
+ [`Arquivo .env e .env.example`,`Segredos e .gitignore`,`O que fazer quando um segredo vai para o Git`],
+ [`TestClient do FastAPI`,`pytest para APIs`,`Banco de dados de teste`],
+ [`Módulo logging`,`Níveis de log`,`Erros sem expor detalhes internos`],
+ [`Diagrama de fluxo cliente, API e banco`,`README de projeto de API`],
+ [`Revisão do fluxo de uma requisição`]
+]);
+EST(16,[
+ [`HTML semântico`,`Formulários: form, input e label`,`Tabelas e listas`],
+ [`CSS: seletores e box model`,`Flexbox`,`Media queries`],
+ [`JavaScript: let, const e funções`,`Arrays e objetos`,`map e filter`,`Comparação com === em JavaScript`],
+ [`DOM: querySelector e addEventListener`,`Criar e remover elementos`,`Ler valores de um formulário`],
+ [`fetch com async e await`,`JSON no JavaScript`,`CORS`,`CORSMiddleware do FastAPI`],
+ [`GitHub Pages (noção)`,`Tratamento de erros no front-end`],
+ [`Revisão de DOM e fetch`]
+]);
+EST(17,[
+ [`Levantamento de requisitos funcionais e não funcionais`,`Diagramas simples de fluxo de dados`,`Geração de dados fictícios com random`],
+ [`Cálculo de duração entre datas no Pandas`,`SLA como indicador`],
+ [`Modelagem de entidades e relacionamentos`,`Índices em bancos de dados`],
+ [`Carga de DataFrame no PostgreSQL`,`Consultas de indicadores com CTE e janelas`],
+ [`Testes de casos de borda`,`Dados mínimos de exemplo para testes`],
+ [`Reprodutibilidade de um pipeline`,`Logs de pipeline`],
+ [`Como explicar uma arquitetura em voz alta`]
+]);
+EST(18,[
+ [`APIs que expõem indicadores agregados`,`Nomes claros de campos`],
+ [`Parâmetros de período e validação de datas`,`Paginação e limites`],
+ [`Power BI: conexão com PostgreSQL ou CSV`,`Reaproveitamento do modelo estrela`],
+ [`Design de dashboard de duas páginas`,`Dicionário de medidas`],
+ [`README profissional de projeto`,`Seção de limitações e próximos passos`],
+ [`Apresentação técnica e apresentação executiva`,`Como responder perguntas difíceis em entrevista`],
+ [`Autoavaliação de portfólio`]
+]);
+EST(19,[
+ [`Estratégias para testes de programação cronometrados`],
+ [`Revisão de SQL: JOIN, GROUP BY, CTE e janelas`],
+ [`Revisão de Excel: SOMASES, PROCX e tabela dinâmica`],
+ [`Raciocínio lógico: sequências e porcentagem`,`Regra de três`],
+ [`Método do caderno de erros`],
+ [`Como simular condições de prova`],
+ [`Planejamento de reforço (revisão espaçada)`]
+]);
+EST(20,[
+ [`Como estruturar uma apresentação pessoal`],
+ [`Método STAR para entrevistas`],
+ [`Perguntas técnicas comuns em entrevistas de estágio`],
+ [`Como apresentar projetos de portfólio`],
+ [`Vocabulário técnico em inglês`,`Como ler documentação em inglês`],
+ [`Como ler os requisitos de uma vaga`,`Calendário de programas de estágio`],
+ [`Retrospectiva e planejamento de estudos`]
+]);
+
+/* ---------- TREINO DE LÓGICA: LOG(semana, índice da sessão, 'papel' ou 'codigo', pergunta, gabarito) ---------- */
+
+/* Semana 1 — Python I */
+LOG(1,0,'codigo',
+ `Você tem <code>a = 3</code> e <code>b = 5</code>. Escreva o código que troca os valores (a vira 5 e b vira 3). Depois explique por que <code>a = b</code> seguido de <code>b = a</code> não funciona.`,
+ `<pre class="py">a = 3
+b = 5
+temp = a
+a = b
+b = temp
+# em Python também vale: a, b = b, a</pre>Com <code>a = b</code>, os dois ficam com 5 e o valor original de <code>a</code> se perde antes de ser copiado para <code>b</code>. Por isso se usa uma variável temporária.`);
+LOG(1,2,'papel',
+ `Sem rodar nada: se <code>a = False</code> e <code>b = True</code>, quanto valem <code>not a or b</code> e <code>not (a or b)</code>?`,
+ `<code>not a or b</code> = True or True = <b>True</b>. <code>not (a or b)</code> = not True = <b>False</b>. O <code>not</code> vale só para o que vem logo depois; os parênteses mudam o resultado.`);
+LOG(1,4,'codigo',
+ `Leia 3 números e mostre o maior, sem usar <code>max()</code>.`,
+ `<pre class="py">a = int(input("a: "))
+b = int(input("b: "))
+c = int(input("c: "))
+maior = a
+if b &gt; maior:
+    maior = b
+if c &gt; maior:
+    maior = c
+print(maior)</pre>A ideia: guardar o maior visto até agora e comparar com cada novo número.`);
+LOG(1,6,'papel',
+ `Um ano é bissexto se for divisível por 4, exceto se for divisível por 100, a menos que também seja divisível por 400. Quais destes são bissextos: 1900, 2000, 2024, 2100? Depois escreva a condição em Python.`,
+ `1900: não. 2000: sim. 2024: sim. 2100: não.<pre class="py">ano = 2024
+if ano % 400 == 0 or (ano % 4 == 0 and ano % 100 != 0):
+    print("bissexto")
+else:
+    print("não bissexto")</pre>`);
+
+/* Semana 2 — Python II */
+LOG(2,0,'papel',
+ `De 1 a 100, quantos números são divisíveis por 3 ou por 5? Resolva no papel e depois confirme com um laço.`,
+ `Múltiplos de 3: 33. Múltiplos de 5: 20. Múltiplos de 15 (contados duas vezes): 6. Total = 33 + 20 − 6 = <b>47</b>.<pre class="py">cont = 0
+for n in range(1, 101):
+    if n % 3 == 0 or n % 5 == 0:
+        cont += 1
+print(cont)  # 47</pre>`);
+LOG(2,2,'codigo',
+ `Escreva a função <code>eh_primo(n)</code> que devolve True ou False.`,
+ `<pre class="py">def eh_primo(n):
+    if n &lt; 2:
+        return False
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            return False
+    return True</pre>Basta testar divisores até a raiz quadrada de n: se n tem um divisor maior que a raiz, ele tem outro menor.`);
+LOG(2,4,'papel',
+ `5 máquinas fazem 5 peças em 5 minutos. Quanto tempo 100 máquinas levam para fazer 100 peças?`,
+ `<b>5 minutos.</b> Cada máquina faz 1 peça em 5 minutos; com 100 máquinas, cada uma faz sua peça ao mesmo tempo. O erro comum é aplicar regra de três direta e responder 100.`);
+LOG(2,6,'codigo',
+ `Imprima os 10 primeiros termos da sequência de Fibonacci (0, 1, 1, 2, 3, 5...).`,
+ `<pre class="py">a, b = 0, 1
+for _ in range(10):
+    print(a)
+    a, b = b, a + b</pre>Saída: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34. Cada termo é a soma dos dois anteriores.`);
+
+/* Semana 3 — Excel (lógica no papel) */
+LOG(3,0,'papel',
+ `Qual o próximo número? 1, 4, 9, 16, ? Qual é a regra e como você faria isso no Excel arrastando uma fórmula para baixo?`,
+ `<b>25.</b> São os quadrados: 1², 2², 3², 4², 5². No Excel, coloque 1, 2, 3... na coluna A e use <code>=A1^2</code> na coluna B, arrastando para baixo.`);
+LOG(3,2,'papel',
+ `Um produto custa R$ 80 depois de um desconto de 20%. Qual era o preço original?`,
+ `<b>R$ 100.</b> O preço com desconto é 80% do original: 80 ÷ 0,8 = 100. Erro comum: somar 20% a 80, o que dá 96.`);
+LOG(3,4,'papel',
+ `Todo analista é técnico. Alguns técnicos são gerentes. Podemos concluir que algum analista é gerente?`,
+ `<b>Não.</b> Os técnicos que são gerentes podem ser justamente os que não são analistas. As duas frases não obrigam nenhuma conclusão sobre analistas e gerentes. Desenhar dois círculos (analistas dentro de técnicos, gerentes cruzando técnicos) mostra o caso.`);
+LOG(3,6,'papel',
+ `Você tem colunas <code>Cidade</code> e <code>Valor</code>. Sem usar <code>CONT.SES</code>, como contar quantos pedidos de "SP" têm valor acima de 500?`,
+ `Crie uma coluna auxiliar: <code>=SE(E(A2="SP";B2&gt;500);1;0)</code> e some a coluna com <code>SOMA</code>. O raciocínio é: transformar a condição em 1 ou 0 e somar os 1.`);
+
+/* Semana 4 — SQL I */
+LOG(4,0,'papel',
+ `Você tem um jarro de 5 litros, um de 3 litros e água à vontade. Como medir exatamente 4 litros?`,
+ `Encha o de 5. Passe para o de 3 (sobram 2 no de 5). Esvazie o de 3. Passe os 2 litros para o de 3. Encha o de 5 de novo e complete o de 3 (ele precisa de 1). Sobram <b>4 litros</b> no de 5.`);
+LOG(4,2,'papel',
+ `Uma fila tem 7 pessoas. Ana é a 3ª contando da frente. Bia é a 4ª contando de trás. Quantas pessoas ficam entre as duas?`,
+ `Bia, contando da frente, é a 7 − 4 + 1 = 4ª. Ana é a 3ª. Elas estão lado a lado: <b>0 pessoas</b> entre as duas.`);
+LOG(4,4,'papel',
+ `Em 10 pedidos: 4 são de SP, 6 têm valor acima de 500 e 3 são de SP e também acima de 500. Quantos são de SP <b>ou</b> acima de 500? Escreva o WHERE.`,
+ `4 + 6 − 3 = <b>7</b> (os 3 que são os dois foram contados duas vezes).<pre class="sql">WHERE cidade = 'SP' OR valor &gt; 500</pre>`);
+LOG(4,6,'papel',
+ `Descreva em português o raciocínio para listar os clientes que compraram em janeiro mas <b>não</b> compraram em fevereiro. Depois escreva a consulta.`,
+ `Raciocínio: pegar o conjunto de clientes de janeiro e tirar os que também estão no conjunto de fevereiro (diferença de conjuntos).<pre class="sql">SELECT DISTINCT cliente
+FROM vendas
+WHERE data BETWEEN '2026-01-01' AND '2026-01-31'
+  AND cliente NOT IN (
+    SELECT cliente FROM vendas
+    WHERE data BETWEEN '2026-02-01' AND '2026-02-28'
+      AND cliente IS NOT NULL
+  );</pre>O <code>IS NOT NULL</code> importa: se a subconsulta devolver um NULL, o <code>NOT IN</code> não devolve nenhuma linha.`);
+
+/* Semana 5 — SQL II */
+LOG(5,0,'papel',
+ `Cada cliente tem vários pedidos e cada pedido é de um só cliente. Em qual tabela fica a chave estrangeira e por quê?`,
+ `Na tabela <code>pedidos</code> (coluna <code>cliente_id</code>). A chave estrangeira fica no lado "muitos" da relação, apontando para o lado "um".`);
+LOG(5,2,'papel',
+ `A turma A tem 10 alunos com média 6. A turma B tem 30 alunos com média 8. Qual a média geral?`,
+ `<b>7,5.</b> (10 × 6 + 30 × 8) ÷ 40 = 300 ÷ 40. Não é a média das médias (7), porque as turmas têm pesos diferentes. É o mesmo cuidado ao calcular médias com GROUP BY.`);
+LOG(5,4,'papel',
+ `4 clientes têm 3 pedidos cada, e cada pedido tem 2 itens. Quantas linhas devolve o JOIN de clientes, pedidos e itens? E o que acontece se você somar o "limite de crédito" do cliente nesse resultado?`,
+ `4 × 3 × 2 = <b>24 linhas</b>. O limite de crédito de cada cliente aparece 6 vezes, então a soma fica 6 vezes maior que a real. Somar um valor do lado "um" depois de juntar com o lado "muitos" infla o resultado.`);
+LOG(5,6,'papel',
+ `Ana diz: "Bia é a culpada". Bia diz: "Eu não sou a culpada". Carlos diz: "Ana está mentindo". Só um é culpado e só um fala a verdade. Quem é o culpado?`,
+ `<b>Bia.</b> Teste cada hipótese. Culpada Ana: Bia e Carlos falam a verdade (2 verdades, não serve). Culpada Bia: só Ana fala a verdade (serve). Culpado Carlos: Bia e Carlos falam a verdade (2, não serve). Testar uma hipótese por vez é um método que vale para qualquer quebra-cabeça.`);
+
+/* Semana 6 — Python III */
+LOG(6,0,'codigo',
+ `Inverta uma lista sem usar <code>reverse()</code> nem <code>[::-1]</code>.`,
+ `<pre class="py">lista = [1, 2, 3, 4]
+nova = []
+for i in range(len(lista) - 1, -1, -1):
+    nova.append(lista[i])
+print(nova)  # [4, 3, 2, 1]</pre>`);
+LOG(6,2,'codigo',
+ `Remova os duplicados de uma lista mantendo a ordem original.`,
+ `<pre class="py">lista = [3, 1, 3, 2, 1]
+vistos = set()
+resultado = []
+for x in lista:
+    if x not in vistos:
+        vistos.add(x)
+        resultado.append(x)
+print(resultado)  # [3, 1, 2]</pre>Usar só <code>set(lista)</code> remove duplicados, mas não garante a ordem.`);
+LOG(6,4,'codigo',
+ `Dada uma frase, ache a palavra que mais se repete.`,
+ `<pre class="py">frase = "a casa e a porta da casa"
+contagem = {}
+for p in frase.lower().split():
+    contagem[p] = contagem.get(p, 0) + 1
+mais = None
+for palavra, qtd in contagem.items():
+    if mais is None or qtd &gt; contagem[mais]:
+        mais = palavra
+print(mais)  # a (empata com casa; fica a primeira encontrada)</pre>`);
+LOG(6,6,'codigo',
+ `Verifique se duas palavras são anagramas (ex.: "amor" e "roma").`,
+ `<pre class="py">def eh_anagrama(a, b):
+    return sorted(a.lower()) == sorted(b.lower())
+
+print(eh_anagrama("amor", "roma"))  # True</pre>Duas palavras são anagramas se têm as mesmas letras, na mesma quantidade.`);
+
+/* Semana 7 — Python IV */
+LOG(7,0,'codigo',
+ `Um arquivo de texto tem um número por linha, mas algumas linhas estão vazias ou têm lixo. Some os números válidos e avise sobre as linhas ignoradas.`,
+ `<pre class="py">total = 0
+with open("numeros.txt", encoding="utf-8") as f:
+    for linha in f:
+        linha = linha.strip()
+        if not linha:
+            continue
+        try:
+            total += float(linha)
+        except ValueError:
+            print("Ignorada:", linha)
+print(total)</pre>`);
+LOG(7,2,'codigo',
+ `Leia um CSV e ache a linha com o maior <code>valor</code> sem usar <code>max()</code>. Linhas com valor vazio devem ser ignoradas.`,
+ `<pre class="py">import csv
+
+maior = None
+with open("vendas.csv", newline="", encoding="utf-8") as f:
+    for linha in csv.DictReader(f):
+        if not linha["valor"]:
+            continue
+        v = float(linha["valor"])
+        if maior is None or v &gt; maior["valor"]:
+            maior = {"linha": linha, "valor": v}
+print(maior)</pre>`);
+LOG(7,4,'codigo',
+ `Um JSON tem uma lista de pedidos, cada um com <code>cliente</code> e <code>valor</code>. Calcule o total por cliente.`,
+ `<pre class="py">import json
+
+with open("pedidos.json", encoding="utf-8") as f:
+    pedidos = json.load(f)
+
+total = {}
+for p in pedidos:
+    total[p["cliente"]] = total.get(p["cliente"], 0) + p["valor"]
+print(total)</pre>`);
+LOG(7,6,'codigo',
+ `Dada uma lista de datas em texto no formato dd/mm/aaaa, ache a mais antiga.`,
+ `<pre class="py">from datetime import datetime
+
+datas = ["15/03/2026", "02/01/2025", "30/12/2025"]
+mais_antiga = None
+for d in datas:
+    dt = datetime.strptime(d, "%d/%m/%Y")
+    if mais_antiga is None or dt &lt; mais_antiga:
+        mais_antiga = dt
+print(mais_antiga.strftime("%d/%m/%Y"))  # 02/01/2025</pre>Comparar as datas como texto daria o resultado errado; por isso converte-se antes.`);
+
+/* Semana 8 — Pandas (lógica em Python puro, para manter a prática) */
+LOG(8,0,'codigo',
+ `Sem Pandas: dada uma lista de dicionários de vendas (<code>produto</code>, <code>qtd</code>, <code>preco</code>), ache o produto com maior receita.`,
+ `<pre class="py">vendas = [
+    {"produto": "Mouse", "qtd": 3, "preco": 50},
+    {"produto": "Teclado", "qtd": 1, "preco": 200},
+]
+receita = {}
+for v in vendas:
+    receita[v["produto"]] = receita.get(v["produto"], 0) + v["qtd"] * v["preco"]
+melhor = None
+for produto, valor in receita.items():
+    if melhor is None or valor &gt; receita[melhor]:
+        melhor = produto
+print(melhor)  # Teclado (200 contra 150)</pre>`);
+LOG(8,2,'codigo',
+ `Escreva a função <code>mediana(nums)</code> sem usar bibliotecas.`,
+ `<pre class="py">def mediana(nums):
+    ordenados = sorted(nums)
+    n = len(ordenados)
+    meio = n // 2
+    if n % 2 == 1:
+        return ordenados[meio]
+    return (ordenados[meio - 1] + ordenados[meio]) / 2
+
+print(mediana([3, 1, 2]))     # 2
+print(mediana([4, 1, 3, 2]))  # 2.5</pre>`);
+LOG(8,4,'codigo',
+ `Dado <code>totais = {"Sul": 300, "Norte": 100, "Leste": 100}</code>, mostre o percentual de cada região no total.`,
+ `<pre class="py">totais = {"Sul": 300, "Norte": 100, "Leste": 100}
+total = sum(totais.values())
+for regiao, valor in totais.items():
+    print(regiao, round(valor / total * 100, 1))
+# Sul 60.0 / Norte 20.0 / Leste 20.0</pre>`);
+LOG(8,6,'codigo',
+ `Dada uma lista de linhas de log que começam com "INFO" ou "ERRO", conte quantas há de cada tipo.`,
+ `<pre class="py">linhas = ["INFO inicio", "ERRO falha no pagamento", "INFO fim", "ERRO timeout"]
+contagem = {}
+for linha in linhas:
+    nivel = linha.split()[0]
+    contagem[nivel] = contagem.get(nivel, 0) + 1
+print(contagem)  # {'INFO': 2, 'ERRO': 2}</pre>`);
+
+/* Semana 9 — Power BI I */
+LOG(9,0,'papel',
+ `O gestor pergunta: "Quantos chamados foram resolvidos dentro do prazo?". Defina o KPI como uma razão, dizendo o que é o numerador e o que é o denominador.`,
+ `Taxa de SLA = chamados fechados dentro do prazo ÷ total de chamados fechados no período, em percentual. Defina também o período e o que conta como "dentro do prazo". Sem essas definições, dois analistas calculam números diferentes.`);
+LOG(9,2,'papel',
+ `A tabela de produtos (dimensão) tem dois produtos com o mesmo id. O que acontece ao relacionar com a tabela de vendas, e por que isso é um problema?`,
+ `O lado "um" do relacionamento precisa ter valores únicos. Com id repetido, o Power BI avisa e tende a propor muitos-para-muitos, que gera resultados ambíguos nos filtros. A correção é limpar a dimensão (ids únicos) antes de relacionar.`);
+LOG(9,4,'papel',
+ `As vendas foram R$ 100 mil em janeiro e R$ 120 mil em fevereiro. Qual a variação de janeiro para fevereiro? E de fevereiro para janeiro (ao contrário)?`,
+ `Janeiro para fevereiro: +20%. Fevereiro para janeiro: 100 ÷ 120 − 1 = <b>−16,7%</b>. Subir 20% e cair 20% não voltam ao mesmo ponto, porque a base muda.`);
+LOG(9,6,'codigo',
+ `Dada <code>vendas = [100, 120, 90, 150]</code> (um valor por mês), ache o mês de maior crescimento percentual em relação ao mês anterior.`,
+ `<pre class="py">vendas = [100, 120, 90, 150]
+melhor_mes = None
+melhor_cresc = None
+for i in range(1, len(vendas)):
+    cresc = (vendas[i] - vendas[i - 1]) / vendas[i - 1] * 100
+    if melhor_cresc is None or cresc &gt; melhor_cresc:
+        melhor_cresc = cresc
+        melhor_mes = i + 1
+print(melhor_mes, round(melhor_cresc, 1))  # 4 66.7</pre>`);
+
+/* Semana 10 — Power BI II */
+LOG(10,0,'papel',
+ `Duas linhas de venda: (quantidade 2, preço 10) e (quantidade 3, preço 20). Qual a receita correta? E quanto dá somar as quantidades e multiplicar pela soma dos preços?`,
+ `Receita correta: 2 × 10 + 3 × 20 = <b>80</b>. Somar e multiplicar: (2 + 3) × (10 + 20) = <b>150</b>, errado. É por isso que existe o <code>SUMX</code>: multiplica linha a linha e só depois soma.`);
+LOG(10,2,'papel',
+ `Receita mensal: 10, 20, 30, 40. Calcule a média móvel de 3 meses para os meses em que ela existe.`,
+ `Mês 3: (10 + 20 + 30) ÷ 3 = <b>20</b>. Mês 4: (20 + 30 + 40) ÷ 3 = <b>30</b>. Os dois primeiros meses não têm 3 meses de histórico.`);
+LOG(10,4,'codigo',
+ `Dada uma lista de datas no formato dd/mm/aaaa, conte quantas vendas houve em cada dia da semana.`,
+ `<pre class="py">from datetime import datetime
+
+datas = ["07/12/2026", "08/12/2026", "14/12/2026"]
+nomes = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+contagem = {}
+for d in datas:
+    dia = nomes[datetime.strptime(d, "%d/%m/%Y").weekday()]
+    contagem[dia] = contagem.get(dia, 0) + 1
+print(contagem)  # {'segunda': 2, 'terça': 1}</pre>`);
+LOG(10,6,'papel',
+ `Se 40% dos clientes geram 80% da receita e há 50 clientes, quantos clientes geram 80% da receita? Como confirmar isso nos seus dados?`,
+ `40% de 50 = <b>20 clientes</b>. Para confirmar: ordene os clientes por receita (maior primeiro), calcule o percentual acumulado e veja em qual cliente o acumulado passa de 80%.`);
+
+/* Semanas 11 a 18 — um problema por semana, no último dia de serviço */
+LOG(11,6,'papel',
+ `Modele em classes uma pequena biblioteca com livros, membros e empréstimos. Quais classes, atributos e uma regra de negócio?`,
+ `Livro (título, autor, disponível), Membro (nome), Empréstimo (livro, membro, data de empréstimo, data de devolução). Regra: não emprestar um livro que já está emprestado. Empréstimo liga o livro ao membro (composição).`);
+LOG(12,6,'papel',
+ `Transferir R$ 100 da conta A para a conta B envolve dois UPDATEs. O que pode dar errado se o sistema cair entre os dois? Como evitar?`,
+ `A conta A perderia R$ 100 sem a B receber. Evite com uma transação: os dois UPDATEs entram no mesmo bloco e, se algo falhar, o <code>rollback</code> desfaz tudo.`);
+LOG(13,6,'papel',
+ `Uma API permite 60 chamadas por minuto e você precisa consultar 500 CEPs. Qual o tempo mínimo para terminar?`,
+ `500 ÷ 60 ≈ 8,33 minutos, ou seja, <b>no mínimo 8 minutos e 20 segundos</b> (uma pausa de cerca de 1 segundo entre as chamadas). Acima do limite a API devolve 429.`);
+LOG(14,6,'papel',
+ `Qual status HTTP você usaria para: criar um produto, atualizar, excluir, produto não encontrado e dados inválidos?`,
+ `Criar: <b>201</b>. Atualizar: <b>200</b>. Excluir: <b>204</b> (ou 200 com mensagem). Não encontrado: <b>404</b>. Dados inválidos: <b>422</b> (ou 400).`);
+LOG(15,6,'papel',
+ `Uma listagem devolve 10.000 linhas. Como paginar em páginas de 50? Qual o <code>OFFSET</code> da página 3?`,
+ `Use <code>LIMIT 50 OFFSET (pagina - 1) * 50</code>. Página 3: (3 − 1) × 50 = <b>100</b>, ou seja <code>LIMIT 50 OFFSET 100</code>. A página 1 tem offset 0.`);
+LOG(16,6,'codigo',
+ `Em JavaScript, dado <code>[1, 2, 3, 4]</code>, devolva só os pares dobrados.`,
+ `<pre class="js">const nums = [1, 2, 3, 4];
+const resultado = nums.filter(n =&gt; n % 2 === 0).map(n =&gt; n * 2);
+console.log(resultado); // [4, 8]</pre>É o equivalente do <code>[n * 2 for n in nums if n % 2 == 0]</code> do Python.`);
+LOG(17,6,'papel',
+ `De 2000 chamados, 15% foram reabertos. A meta é no máximo 10%. Quantos foram reabertos e quantos precisariam deixar de ser reabertos?`,
+ `15% de 2000 = <b>300</b> reabertos. A meta permite no máximo 200. É preciso reduzir em <b>pelo menos 100</b> chamados.`);
+LOG(18,6,'papel',
+ `Coloque em ordem as etapas de um pipeline de dados: carregar, validar, extrair, relatar, transformar.`,
+ `<b>Extrair, validar, transformar, carregar, relatar.</b> Validar antes de transformar evita propagar dado ruim, e só depois do dado pronto faz sentido carregar e gerar relatório.`);
+
+
+/* ===== RENDERIZAÇÃO ===== */
+(function(){
+  var KEY='roadmap-dev-dados-v3';
+  var st={c:{},n:{},l:{}};
+  try{var raw=JSON.parse(localStorage.getItem(KEY)||'null'); if(raw&&raw.c){st=raw; if(!st.n)st.n={}; if(!st.l)st.l={};}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function p2(x){return ('0'+x).slice(-2);}
+  function dm(d){return p2(d.getDate())+'/'+p2(d.getMonth()+1);}
+  var ini=new Date(CFG.inicio+'T12:00:00');
+  function dataSem(n,off){var d=new Date(ini.getTime()); d.setDate(d.getDate()+(n-1)*CFG.diasPorSemana+(off||0)); return d;}
+  var TIPO={
+    S:{ic:'☀️🌙',nome:'Serviço',dur:'1h30'},
+    F:{ic:'🏖️',nome:'Folga',dur:'2h30'},
+    P:{ic:'🧰',nome:'Preparação',dur:'~45 min'}
+  };
+
+  function li(id,k,html){
+    return '<li><label><input type="checkbox" data-id="'+id+'" data-k="'+k+'"><span class="txt">'+html+'</span></label></li>';
+  }
+  function recHtml(list){
+    if(!list||!list.length)return '';
+    return '<p class="rec">📚 Recursos: '+list.map(function(r){
+      var u=LINKS[r];
+      return u?'<a href="'+u+'" target="_blank" rel="noopener">'+r+'</a>':'<span>'+r+'</span>';
+    }).join(' · ')+'</p>';
+  }
+
+  function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function topicInner(id,t){
+    var u=st.l[id];
+    return '<span>'+t+'</span>'+(u?' <a href="'+esc(u)+'" target="_blank" rel="noopener">abrir material ↗</a>':'')+
+      '<button class="lk" data-lk="'+id+'" title="Guardar ou editar o link do material">'+(u?'✏️':'🔗')+'</button>';
+  }
+  function sessHtml(w,s,i,cnt,tot){
+    var T=TIPO[s.k], id='s'+w.n+'-'+i;
+    var num=s.k==='P'?'':' '+cnt[s.k]+'/'+tot[s.k];
+    var h='<details class="sess t-'+s.k+'" data-kind="'+s.k+'" data-w="'+w.n+'" id="'+id+'">';
+    h+='<summary><span class="badge">'+T.ic+' '+T.nome+num+'</span><span class="st">'+s.t+'</span><span class="dur">'+T.dur+'</span>';
+    h+='<label class="done"><input type="checkbox" data-id="'+id+'-done" data-k="sessao"> concluída</label></summary>';
+    h+='<div class="sbody">';
+    if(s.est&&s.est.length){
+      h+='<div class="est"><h4>📚 Estudar antes · '+(s.k==='S'?'~15 min, antes de começar':(s.k==='F'?'~30 min, antes de começar':'opcional'))+' <span class="tag">só os temas: busque o material e salve o link</span></h4><ul>'+
+        s.est.map(function(t,j){var tid=id+'-t'+j;return '<li data-t="'+tid+'" data-txt="'+esc(t)+'">'+topicInner(tid,t)+'</li>';}).join('')+'</ul></div>';
+    }
+    h+='<div class="blk"><h4>'+(s.k==='S'?'☀️ Manhã · 60 min — conteúdo':(s.k==='F'?'📖 Conteúdo':'📖 O que instalar'))+'</h4><ul class="cont">'+s.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+    h+='<div class="blk"><h4>✍️ Exercícios aplicáveis</h4><ul class="chk">'+s.e.map(function(x,j){return li(id+'-e'+j,'ex',x);}).join('')+'</ul></div>';
+    if(s.l){
+      h+='<div class="blk"><h4>🧠 Treino de lógica <span class="tag">'+(s.l.tipo==='codigo'?'em código':'no papel')+'</span></h4><ul class="chk"><li><label><input type="checkbox" data-id="'+id+'-l" data-k="logica"><span class="txt">'+s.l.q+'</span></label>'+
+        '<details class="gab"><summary>Ver gabarito</summary><div>'+s.l.a+'</div></details></li></ul></div>';
+    }
+    if(s.q&&s.q.length){
+      h+='<div class="blk"><h4>'+(s.k==='S'?'🌙 Revisão da noite · 30 min — perguntas':'🧩 Desafios — responda antes de ver o gabarito')+'</h4><ul class="chk">';
+      h+=s.q.map(function(q,j){
+        return '<li><label><input type="checkbox" data-id="'+id+'-q'+j+'" data-k="perg"><span class="txt">'+q[0]+'</span></label>'+
+          '<details class="gab"><summary>Ver gabarito</summary><div>'+q[1]+'</div></details></li>';
+      }).join('');
+      h+='</ul></div>';
+    }
+    h+='</div></details>';
+    return h;
+  }
+
+  function weekHtml(w){
+    var id='w'+w.n;
+    var tot={S:0,F:0,P:0}, cnt={S:0,F:0,P:0};
+    w.sessoes.forEach(function(s){tot[s.k]++;});
+    var datas=w.n===0?'antes de '+dm(dataSem(1)):'previsão '+dm(dataSem(w.n))+' → '+dm(dataSem(w.n,CFG.diasPorSemana-1));
+    var h='<details class="block week" id="'+id+'" data-w="'+w.n+'"><summary><span class="wk">'+(w.n===0?'Semana 0':'Semana '+w.n)+' — '+w.t+'</span><span class="dates">'+datas+'</span><span class="count"></span></summary><div class="body">';
+    h+='<p class="obj"><b>Objetivo:</b> '+w.obj+'</p>';
+    if(w.proj){
+      var P=w.proj;
+      h+='<div class="proj"><h3>🎯 Mini projeto da semana: '+P.nome+'</h3><div>'+P.desc+'</div><ul class="chk">'+
+        P.req.map(function(r,j){return li(id+'-r'+j,'req',r);}).join('')+
+        li(id+'-entregue','projeto','<b>Projeto entregue</b> (publicado no GitHub com README)')+'</ul>'+
+        '<div class="crit">✔ Critério de aprovação: '+P.crit+'</div></div>';
+      if(P.dica)h+='<div class="dica">💡 '+P.dica+'</div>';
+    }
+    h+=w.sessoes.map(function(s,i){cnt[s.k]++;return sessHtml(w,s,i,cnt,tot);}).join('');
+    if(w.marco)h+='<div class="marco">'+w.marco+'</div>';
+    h+=recHtml(w.rec);
+    h+='<p class="rec" style="margin-bottom:4px">📝 Anotações e dúvidas da semana:</p><textarea data-note="'+id+'" placeholder="Escreva aqui o que travou, o que entendeu e o que revisar..."></textarea>';
+    h+='</div></details>';
+    return h;
+  }
+
+  var app=document.getElementById('app');
+  if(!SEMANAS.length){app.innerHTML='<p>Sem conteúdo carregado.</p>';return;}
+  var html='', fases=['0','A','B','C'];
+  fases.forEach(function(f){
+    var ws=SEMANAS.filter(function(w){return w.fase===f;});
+    if(!ws.length)return;
+    html+='<section class="phase" data-fase="'+f+'"><h2><span>'+FASES[f].nome+'</span><small></small></h2><p>'+FASES[f].desc+'</p>';
+    html+=ws.map(weekHtml).join('');
+    html+='</section>';
+  });
+  app.innerHTML=html;
+
+  /* links dos temas */
+  app.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button.lk'); if(!b)return;
+    var id=b.getAttribute('data-lk'), liEl=b.closest('li');
+    var atual=st.l[id]||'';
+    var v=prompt('Cole o link do material para este tema (deixe vazio para remover):',atual);
+    if(v===null)return;
+    v=v.trim();
+    if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
+    if(v)st.l[id]=v; else delete st.l[id];
+    save();
+    liEl.innerHTML=topicInner(id,liEl.getAttribute('data-txt'));
+  });
+
+  /* restaura estado */
+  document.querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){
+    cb.checked=!!st.c[cb.getAttribute('data-id')];
+    mark(cb);
+    cb.addEventListener('change',function(){
+      var id=cb.getAttribute('data-id');
+      if(cb.checked)st.c[id]=1; else delete st.c[id];
+      mark(cb); save(); update();
+    });
+  });
+  document.querySelectorAll('textarea[data-note]').forEach(function(t){
+    var id=t.getAttribute('data-note');
+    t.value=st.n[id]||'';
+    var timer=null;
+    t.addEventListener('input',function(){
+      clearTimeout(timer);
+      timer=setTimeout(function(){ if(t.value)st.n[id]=t.value; else delete st.n[id]; save(); },300);
+    });
+  });
+  function mark(cb){
+    var li=cb.closest('li'); if(li)li.classList.toggle('is-done',cb.checked);
+    if(cb.getAttribute('data-k')==='sessao'){
+      var d=cb.closest('details.sess'); if(d)d.classList.toggle('finished',cb.checked);
+    }
+  }
+
+  function count(root){
+    var boxes=root.querySelectorAll('input[type=checkbox][data-id]'), r={tot:0,done:0,k:{}};
+    boxes.forEach(function(b){
+      var k=b.getAttribute('data-k'); if(!r.k[k])r.k[k]={tot:0,done:0};
+      r.tot++; r.k[k].tot++;
+      if(b.checked){r.done++; r.k[k].done++;}
+    });
+    return r;
+  }
+  function g(r,k){return r.k[k]?r.k[k].done+'/'+r.k[k].tot:'0/0';}
+
+  function update(){
+    document.querySelectorAll('details.block').forEach(function(b){
+      var c=count(b);
+      b.querySelector('.count').textContent=c.done+'/'+c.tot;
+      b.classList.toggle('complete',c.tot>0&&c.done===c.tot);
+    });
+    document.querySelectorAll('section.phase').forEach(function(s){
+      var c=count(s), pct=c.tot?Math.round(100*c.done/c.tot):0;
+      s.querySelector('h2 small').textContent=c.done+'/'+c.tot+' ('+pct+'%)';
+    });
+    var t=count(document), pct=t.tot?Math.round(100*t.done/t.tot):0;
+    document.getElementById('barAll').style.width=pct+'%';
+    document.getElementById('pctTxt').textContent=pct+'%';
+    document.getElementById('totalTxt').textContent='Sessões '+g(t,'sessao')+' · Exercícios '+g(t,'ex')+' · Perguntas '+g(t,'perg')+' · Lógica '+g(t,'logica')+' · Projetos '+g(t,'projeto');
+  }
+
+  /* abre a primeira semana incompleta */
+  function firstPendingWeek(){
+    var ws=document.querySelectorAll('details.week');
+    for(var i=0;i<ws.length;i++){var c=count(ws[i]); if(c.done<c.tot)return ws[i];}
+    return null;
+  }
+  var fw=firstPendingWeek(); if(fw)fw.open=true;
+
+  /* botão "hoje" */
+  var msg=document.getElementById('hojeMsg');
+  function nextSession(kinds){
+    var all=document.querySelectorAll('details.sess');
+    for(var i=0;i<all.length;i++){
+      var d=all[i];
+      if(kinds.indexOf(d.getAttribute('data-kind'))>-1){
+        var cb=d.querySelector('input[data-k=sessao]');
+        if(!cb.checked)return d;
+      }
+    }
+    return null;
+  }
+  function go(d,label){
+    if(!d){msg.textContent='Nenhuma sessão pendente desse tipo. 🎉';return;}
+    var w=d.closest('details.block'); w.open=true; d.open=true;
+    var wn=d.getAttribute('data-w');
+    var nome=d.querySelector('.badge').textContent.trim();
+    msg.textContent=label+': Semana '+wn+' · '+nome+' — '+d.querySelector('.st').textContent;
+    d.scrollIntoView({behavior:'smooth',block:'start'});
+    d.classList.add('flash'); setTimeout(function(){d.classList.remove('flash');},2500);
+  }
+  document.querySelectorAll('button[data-hoje]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-hoje');
+      if(k==='S')go(nextSession(['P','S']),'Próxima de serviço');
+      else if(k==='F')go(nextSession(['P','F']),'Próxima de folga');
+      else if(k==='C')go(nextSession(['P','S','F']),'Continuar');
+      else msg.textContent='😴 Descanso total hoje. A próxima sessão de folga continua na fila para a próxima folga.';
+    });
+  });
+
+  document.getElementById('openAll').onclick=function(){document.querySelectorAll('details.block').forEach(function(d){d.open=true;});};
+  document.getElementById('closeAll').onclick=function(){document.querySelectorAll('details.block, details.sess').forEach(function(d){d.open=false;});};
+  document.getElementById('exportBtn').onclick=function(){
+    var blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='progresso-roadmap-v3-1.json'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  document.getElementById('importFile').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{var o=JSON.parse(r.result); if(!o||!o.c)throw 0; st={c:o.c,n:o.n||{},l:o.l||{}}; save(); location.reload();}
+      catch(err){alert('Arquivo inválido.');}
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('resetBtn').onclick=function(){
+    if(confirm('Apagar todo o progresso, anotações e links?')){st={c:{},n:{},l:{}}; save(); location.reload();}
+  };
+
+  update();
+})();
+</script>
+</body>
+</html>
