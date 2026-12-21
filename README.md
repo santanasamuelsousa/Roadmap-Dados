@@ -67,7 +67,7 @@ Em cada semana, a pasta `Lições` guarda os desafios e os treinos de lógica, e
 
 - Tento resolver sozinho antes de abrir o gabarito.
 - Estudo o tema antes de cada sessão e guardo o link do material no roadmap.
-- Dados de projetos são sempre fictícios ou anonimizados.
+- Dados de projetos são sempre fictícios ou anonimizados ou repositórios publicos.
 
 ## Contato
 
