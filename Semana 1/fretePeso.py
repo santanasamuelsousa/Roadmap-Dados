@@ -1,3 +1,6 @@
+
+#Frete por peso: até 1 kg = R$ 10; até 5 kg = R$ 25; acima disso R$ 40 mais R$ 3 por kg extra
+
 peso = float(input("Digite o peso, em KG: "))
 
 
