@@ -48,7 +48,7 @@ Em cada semana, a pasta `Lições` guarda os desafios e os treinos de lógica, e
 
 | Semana | Projeto | Tecnologias | Repositório |
 |---|---|---|---|
-| 1 | _a preencher_ | Python | _link_ |
+| 1 | Holerite simplificado em terminal | Python | [Holerite simplificado](https://github.com/santanasamuelsousa/-Holerite-simplificado-em-terminal) |
 | 2 | _a preencher_ | Python | _link_ |
 | 3 | _a preencher_ | Excel | _link_ |
 | 4 | _a preencher_ | SQL | _link_ |
